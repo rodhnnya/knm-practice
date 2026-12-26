@@ -2117,6 +2117,11 @@ const CARDS = [
     does: "Helps with care at home, money problems and loneliness.",
     when: [["Je vader is oud en heeft thuis hulp nodig.", "Your father is old and needs help at home."],
            ["Je voelt je vaak alleen.", "You often feel lonely."]] },
+  { id: "maatschappelijk", group: "health", name: "maatschap\u00ADpelijk werk", means: "social work",
+    does: "Listens, and gives practical help with problems in your family or your life. It is free.",
+    when: [["Je hebt problemen met je partner en je zoekt hulp.", "You have problems with your partner and you are looking for help."],
+           ["Je partner is overleden en je wilt met iemand praten.", "Your partner has died and you want to talk to someone."]],
+    tip: "You don't need a verwijzing. Your huisarts or the gemeente can tell you where to find it." },
   { id: "zorgverzekeraar", group: "health", name: "zorg\u00ADverzekeraar", means: "health insurer",
     does: "Pays for your care. The *basisverzekering* is compulsory.",
     when: [["Je krijgt thuis een rekening van de dokter.", "You get a doctor's bill at home."],
@@ -2156,6 +2161,15 @@ const CARDS = [
     when: [["Iemand wordt thuis vaak geslagen.", "Someone is often beaten at home."]],
     tip: "You can also call about someone else. In danger now? Call 112.",
     phone: "0800-2000", site: "veiligthuis.nl" },
+  { id: "jeugdzorg", group: "law", name: "jeugdzorg", means: "youth care",
+    does: "Helps children under 18 and their parents with serious problems. The *gemeente* arranges it.",
+    when: [["Je kind heeft grote problemen en je weet niet meer wat je moet doen.", "Your child has serious problems and you don't know what to do any more."]],
+    tip: "Ask the gemeente or your huisarts for help." },
+  { id: "kinderbescherming", group: "law", name: "Raad voor de Kinder\u00ADbescherming", means: "child protection board",
+    does: "Protects children who are in serious danger. It goes to the judge only when there is no other way.",
+    when: [],
+    tip: "You don't go there yourself. Are you worried about a child? Call Veilig Thuis: 0800-2000.",
+    site: "kinderbescherming.nl" },
 
   // Government and world
   { id: "koning", group: "state", name: "koning", means: "King Willem-Alexander",
@@ -2750,7 +2764,7 @@ function make(tag, props = {}, ...children) {
 }
 
 // Turns "a *vast contract*" into text with a bold part
-const rich = text => text.split("*").map((part, i) => (i % 2 ? make("b", {}, part) : part));
+const rich = text => text.replace(/(\d{4})-(\d{4})/g, "$1-\u2060$2").split("*").map((part, i) => (i % 2 ? make("b", {}, part) : part));
 
 function drawing(tag, props = {}, ...children) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -3323,6 +3337,12 @@ function itemsIn(mode, group) {
 }
 const isKnown = item => progress.c[item]?.r === 1;
 
+// Cards that are new in the app join a pile from an earlier visit. They come right after the card on top.
+function addNewCards() {
+  const { mode, group, queue } = state.cards;
+  queue.splice(1, 0, ...itemsIn(mode, group).filter(item => !isKnown(item) && !queue.includes(item)));
+}
+
 function fillQueue(everything = false) {
   const cards = state.cards;
   const items = itemsIn(cards.mode, cards.group).filter(item => everything || !isKnown(item));
@@ -3361,7 +3381,7 @@ function bigName(text) {
   name.style.fontSize = `${Math.min(46, Math.floor(440 / longest))}px`;
   return name;
 }
-const remember = tip => (tip ? [make("p", {}, make("b", {}, "Remember: "), tip)] : []);
+const remember = tip => (tip ? [make("p", {}, make("b", {}, "Remember: "), ...rich(tip))] : []);
 
 // Both give the front and the back of a card
 function wordCard(item) {
@@ -3575,7 +3595,7 @@ function start(data) {
   }
   // Leave out what this version of the page no longer has
   state.cards.queue = state.cards.queue.filter(item => itemsIn(state.cards.mode, "all").includes(item));
-  if (!state.cards.queue.length) fillQueue();
+  if (state.cards.queue.length) addNewCards(); else fillQueue();
   if (state.test && !state.test.ids.every(id => questionById.has(id))) state.test = null;
   if (!questionById.has(state.train.id)) nextQuestion();
   // A test that ran out of time while the page was closed only counts if most of it was done

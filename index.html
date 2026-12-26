@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KNM practice</title>
-<meta name="claude:search" content="Study app for the KNM exam (Kennis van de Nederlandse Maatschappij, Dutch inburgering, level A2). Train with Dutch questions per theme and direct explanations, take a test of 40 questions with a 45-minute clock, and flip cards that show what each Dutch organisation does and when to go there. Blue and white, like a Dutch place-name sign. Also known as inburgering quiz, civic integration practice or organisation flash cards.">
+<meta name="claude:search" content="Study app for the KNM exam (Kennis van de Nederlandse Maatschappij, Dutch inburgering, level A2). Train with Dutch questions per theme, with extra practice for the new exam topics, numbers and the map. Take a test of 40 questions with a 45-minute clock. Flip cards for Dutch organisations and exam words. Blue and white, like a Dutch place-name sign. Also known as inburgering quiz, civic integration practice or flash cards.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,6 +91,7 @@ h1 { margin-right: auto; font-size: 32px; line-height: 1.1; font-weight: 800; }
 main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 32px; }
 .cols { display: grid; gap: 28px; }
 .rail { display: none; }
+.rail h3 { margin: 24px 12px 6px; }
 .work { max-width: 700px; }
 
 /* Buttons and lists to choose from */
@@ -137,9 +138,12 @@ select {
 .facts h3 { margin: 14px 0 6px; }
 .facts li { padding-left: 18px; text-indent: -18px; margin-top: 7px; font-size: 16px; line-height: 1.45; }
 .facts li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 11px; border-radius: 50%; background: var(--fill); vertical-align: 2px; }
-.facts dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 20px; font-size: 16px; }
-.facts dl div { display: flex; gap: 8px; }
+.facts dl { display: grid; font-size: 16px; }
 .facts dt { font-weight: 700; }
+.terms { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 20px; }
+.terms div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.figures { grid-template-columns: max-content 1fr; gap: 6px 16px; line-height: 1.4; }
+.figures div { display: contents; }
 
 /* A question */
 .question { margin-top: 20px; }
@@ -152,6 +156,11 @@ select {
 .map svg { width: auto; height: 215px; max-width: 100%; }
 .map path { fill: var(--land); stroke: var(--bg); stroke-width: 2; stroke-linejoin: round; }
 .map path.on { fill: var(--fill); }
+.map circle { fill: var(--fill); stroke: var(--bg); stroke-width: 4; }
+.names { margin: 4px 0 0; }
+.names svg { width: 100%; max-width: 460px; height: auto; }
+.names circle { stroke-width: 2; }
+.names text { fill: var(--ink); font-size: 16px; font-weight: 700; stroke: var(--soft); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
 .options { display: grid; gap: 10px; margin-top: 18px; }
 .option {
   display: grid; grid-template-columns: 34px 1fr 24px; gap: 12px; align-items: center;
@@ -222,6 +231,11 @@ select {
 .review .map svg { height: 200px; }
 
 /* Flip cards that look like the sign at the start of a town */
+.piles { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; border: 2px solid var(--sign); border-radius: 10px; overflow: hidden; }
+.piles button { min-height: 46px; padding: 6px; border: 0; background: var(--bg); color: var(--blue); font-weight: 700; }
+.piles button:hover { background: var(--soft); }
+.piles button[aria-pressed="true"] { background: var(--sign); color: #fff; }
+.piles :focus-visible { outline-offset: -5px; }
 .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choose select { padding: 8px; font-size: 16px; }
 .tally { margin: 12px 0 10px; }
@@ -249,6 +263,9 @@ select {
 .back h3 { font-size: 26px; line-height: 1.15; color: var(--blue); }
 .back > * + * { margin-top: 12px; }
 .back h3 + p { margin-top: 2px; }
+.back .asked + h3 { margin-top: 2px; }
+.back .example { margin-top: 18px; font-size: 20px; line-height: 1.35; }
+.back .example + p { margin-top: 4px; }
 .back .when { font-weight: 700; }
 .back .when + ul { margin-top: 4px; display: grid; gap: 7px; }
 .back li { line-height: 1.35; font-size: 16px; }
@@ -328,16 +345,12 @@ footer p + p { padding-top: 6px; border: 0; }
 <main>
 
   <section id="view-train" class="cols" aria-label="Train" hidden>
-    <nav class="rail" aria-label="Themes"><ul id="theme-list"></ul></nav>
+    <nav class="rail" aria-label="Themes"><ul id="theme-list"></ul><h3>Extra practice</h3><ul id="set-list"></ul></nav>
     <div class="work">
       <div class="pick"><select id="theme-select" aria-label="Theme"></select></div>
       <details class="facts" id="facts">
         <summary id="facts-title"></summary>
-        <div>
-          <h3>Know</h3><ul id="facts-know"></ul>
-          <h3>Know how to</h3><ul id="facts-how"></ul>
-          <h3>Dutch words</h3><dl id="facts-words"></dl>
-        </div>
+        <div id="facts-body"></div>
       </details>
       <article class="question" id="train-question">
         <p class="about"><span id="train-theme"></span><span id="train-before"></span></p>
@@ -433,11 +446,12 @@ footer p + p { padding-top: 6px; border: 0; }
 
   <section id="view-cards" class="cols cards" aria-label="Cards" hidden>
     <div class="deck">
+      <div class="piles" role="group" aria-label="Kind of cards">
+        <button type="button" id="pile-org">Organisations</button>
+        <button type="button" id="pile-word">Dutch words</button>
+      </div>
       <div class="choose">
-        <select id="card-mode" aria-label="What you see first">
-          <option value="org">Name first</option>
-          <option value="case">Situation first</option>
-        </select>
+        <select id="card-mode" aria-label="What you see first"></select>
         <select id="card-group" aria-label="Which cards"></select>
       </div>
       <p class="tally quiet" id="card-count" aria-live="polite"></p>
@@ -461,7 +475,7 @@ footer p + p { padding-top: 6px; border: 0; }
         <button type="button" class="plain" id="done-repeat">Go through them again</button>
       </div>
     </div>
-    <div class="wall" id="wall"></div>
+    <div><div class="wall" id="wall-org"></div><div class="wall" id="wall-word"></div></div>
   </section>
 
 </main>
@@ -1574,6 +1588,359 @@ const QUESTIONS = [
     a: ["Eerste Kerstdag", "Oudejaarsdag", "Bevrijdingsdag"],
     b: ["Christmas Day", "New Year's Eve", "Liberation Day"],
     why: "25 December is *Eerste Kerstdag*, and 26 December is Tweede Kerstdag." },
+
+  // New exam topic: the Holocaust
+  { id: "k20", theme: "hist", keep: true, ok: 2,
+    nl: "In 1940 woonden er ongeveer 140.000 Joden in Nederland. Hoeveel van hen zijn in de oorlog vermoord?",
+    en: "In 1940 about 140,000 Jews lived in the Netherlands. How many of them were murdered in the war?",
+    a: ["Ongeveer 2.000", "Ongeveer 20.000", "Meer dan 100.000"],
+    b: ["About 2,000", "About 20,000", "More than 100,000"],
+    why: "About *102,000* Jews from the Netherlands were murdered. That is about three out of four." },
+  { id: "k21", theme: "hist",
+    nl: "Wat was kamp Westerbork in de Tweede Wereldoorlog?",
+    en: "What was camp Westerbork in the Second World War?",
+    a: ["Een kamp van waaruit treinen met Joden naar Auschwitz reden", "Een kamp waar Nederlandse soldaten leerden vechten", "Een kamp waar Duitse kinderen op vakantie gingen"],
+    b: ["A camp from which trains with Jews went to Auschwitz", "A camp where Dutch soldiers learned to fight", "A camp where German children went on holiday"],
+    why: "Westerbork, in Drenthe, was a *doorgangskamp* (transit camp). From there more than 100,000 Jews, Sinti and Roma were taken to camps such as Auschwitz and Sobibor. Most of them were murdered." },
+  { id: "k22", theme: "hist",
+    nl: "Vanaf 1942 moesten Joden een gele ster op hun kleren dragen. Waarom?",
+    en: "From 1942 Jews had to wear a yellow star on their clothes. Why?",
+    a: ["Zo kon iedereen zien dat ze Joods waren", "Zo mochten ze gratis met de trein reizen", "Zo kregen ze extra eten in de winkel"],
+    b: ["So that everyone could see that they were Jewish", "So that they could travel by train for free", "So that they got extra food in the shop"],
+    why: "The German occupiers forced Jews to wear the *Jodenster*. It set them apart from everyone else." },
+  { id: "k23", theme: "hist",
+    nl: "In de Tweede Wereldoorlog moesten veel Joden onderduiken. Wat betekent dat?",
+    en: "In the Second World War many Jews had to ‘onderduiken’. What does that mean?",
+    a: ["Zich verstoppen voor de Duitsers", "Vechten in het Duitse leger", "Verhuizen voor hun werk"],
+    b: ["Hide from the Germans", "Fight in the German army", "Move house for their work"],
+    why: "*Onderduiken* is going into hiding. Anne Frank and her family did this in Amsterdam." },
+  { id: "k24", theme: "hist",
+    nl: "Iemand schrijft op internet: ‘De Holocaust is nooit gebeurd.’ Wat is waar?",
+    en: "Someone writes on the internet: ‘The Holocaust never happened.’ What is true?",
+    a: ["Dat is strafbaar in Nederland", "Dat mag, want je mag alles schrijven", "Dat mag, als je je naam erbij zet"],
+    b: ["That is a crime in the Netherlands", "That is allowed, because you may write anything", "That is allowed if you add your name"],
+    why: "Denying the Holocaust in public is *strafbaar* (a crime). Since 1 October 2024 the law says this very clearly." },
+  { id: "k25", theme: "hist",
+    nl: "De nazi’s vermoordden miljoenen Joden. Welke andere groep vermoordden ze ook?",
+    en: "The Nazis murdered millions of Jews. Which other group did they murder too?",
+    a: ["Roma en Sinti", "Duitse boeren", "Duitse soldaten"],
+    b: ["Roma and Sinti", "German farmers", "German soldiers"],
+    why: "The Nazis also murdered hundreds of thousands of *Roma and Sinti*. People from the Netherlands were among them." },
+  { id: "k26", theme: "hist",
+    nl: "Wie herdenken mensen in Nederland op 4 mei?",
+    en: "Who do people in the Netherlands remember on 4 May?",
+    a: ["De slachtoffers van oorlogen", "De koningen van vroeger", "De schrijver van het volkslied"],
+    b: ["The victims of wars", "The kings of the past", "The writer of the national anthem"],
+    why: "On 4 May people remember the victims of the Second World War, and of wars and peace missions after it. This is the *Nationale Dodenherdenking*." },
+  { id: "k27", theme: "hist",
+    nl: "Iemand heeft een hakenkruis op een Joodse school geverfd. Wat is waar?",
+    en: "Someone has painted a swastika on a Jewish school. What is true?",
+    a: ["Dat is strafbaar. Je kunt het melden bij de politie", "Dat is maar een grap. Je hoeft niets te doen", "Dat is een mening. Het mag van de wet"],
+    b: ["That is a crime. You can report it to the police", "That is just a joke. You don't have to do anything", "That is an opinion. The law allows it"],
+    why: "*Antisemitisme*, hatred of Jews, is forbidden by law. You can report it to the police or to a *meldpunt discriminatie*." },
+  { id: "k28", theme: "hist",
+    nl: "Anne Frank is over de hele wereld bekend. Wat deed ze in de oorlog?",
+    en: "Anne Frank is known all over the world. What did she do in the war?",
+    a: ["Ze schreef een dagboek", "Ze werkte in een ziekenhuis", "Ze maakte wapens"],
+    b: ["She wrote a diary", "She worked in a hospital", "She made weapons"],
+    why: "Anne Frank was Jewish. She wrote her *dagboek* while she was hiding in Amsterdam. She died in the camp Bergen-Belsen in 1945." },
+  { id: "k29", theme: "hist",
+    nl: "In de oorlog maakten de Duitsers regels tegen Joden. Welke regel was dat bijvoorbeeld?",
+    en: "In the war the Germans made rules against Jews. What was one of those rules?",
+    a: ["Joden mochten niet naar de bioscoop", "Joden mochten thuis niet koken", "Joden mochten geen Nederlands spreken"],
+    b: ["Jews were not allowed to go to the cinema", "Jews were not allowed to cook at home", "Jews were not allowed to speak Dutch"],
+    why: "Jews were also kept out of swimming pools, and their children had to go to separate schools. Signs said *Voor Joden verboden*." },
+  { id: "k30", theme: "hist", keep: true, ok: 1,
+    nl: "In welk jaar werd heel Nederland bevrijd van de Duitsers?",
+    en: "In which year was the whole of the Netherlands liberated from the Germans?",
+    a: ["In 1918", "In 1945", "In 1953"],
+    why: "The country was free again in May *1945*. That is why 5 May is Bevrijdingsdag. In 1953 there was the great flood." },
+
+  // New exam topic: women decide for themselves
+  { id: "g27", theme: "gov",
+    nl: "Vrouwen hebben in Nederland zelfbeschikkingsrecht. Wat betekent dat?",
+    en: "Women in the Netherlands have the right to self-determination. What does that mean?",
+    a: ["Ze beslissen zelf over hun leven en hun lichaam", "Hun man beslist over de belangrijke dingen", "De overheid beslist wat goed voor hen is"],
+    b: ["They decide about their own life and body", "Their husband decides about the important things", "The government decides what is good for them"],
+    why: "*Zelfbeschikking* means that you make your own choices, for example about work, study, a partner, clothes and children. It is a new topic in the exam." },
+  { id: "g28", theme: "gov",
+    nl: "Zaynab is 28 jaar. Ze wil niet trouwen en geen kinderen krijgen. Wat is waar?",
+    en: "Zaynab is 28. She doesn't want to marry or have children. What is true?",
+    a: ["Dat beslist ze zelf", "Haar ouders beslissen dat", "Een vrouw moet voor haar dertigste trouwen"],
+    b: ["She decides that herself", "Her parents decide that", "A woman must marry before she is thirty"],
+    why: "Nobody has to marry or have children. It is your own choice: *zelfbeschikking*." },
+  { id: "g29", theme: "gov",
+    nl: "Ana wil de pil gebruiken. Haar man wil dat niet. Wie beslist?",
+    en: "Ana wants to take the pill. Her husband doesn't want that. Who decides?",
+    a: ["Ana zelf", "Haar man", "De huisarts en haar man samen"],
+    b: ["Ana herself", "Her husband", "The doctor and her husband together"],
+    why: "A woman decides about her own body. She can ask her huisarts for *anticonceptie* (birth control)." },
+  { id: "g30", theme: "gov",
+    nl: "Noor wil scheiden. Haar man wil dat niet. Wat is waar?",
+    en: "Noor wants a divorce. Her husband doesn't want that. What is true?",
+    a: ["Ze mag ook zonder zijn toestemming scheiden", "Ze mag alleen scheiden als haar man het goed vindt", "Ze mag alleen scheiden als haar familie ja zegt"],
+    b: ["She may divorce without his permission too", "She may only divorce if her husband agrees", "She may only divorce if her family says yes"],
+    why: "One partner can ask for a divorce alone. You need an *advocaat* (lawyer), and you ask the judge." },
+  { id: "g31", theme: "gov",
+    nl: "Een man wil seks met zijn vrouw. Zij zegt nee, maar hij gaat toch door. Wat is waar?",
+    en: "A man wants sex with his wife. She says no, but he goes on anyway. What is true?",
+    a: ["Dat is een misdrijf, ook als je getrouwd bent", "Dat mag, want ze zijn getrouwd", "Dat mag, als hij later sorry zegt"],
+    b: ["That is a crime, also when you are married", "That is allowed, because they are married", "That is allowed if he says sorry later"],
+    why: "You decide about your own body, also in a marriage. She can get help from the police or *Veilig Thuis*." },
+  { id: "g32", theme: "gov",
+    nl: "Een familie wil hun dochter laten besnijden in een ander land. Wat is waar?",
+    en: "A family wants to have their daughter circumcised in another country. What is true?",
+    a: ["Dat is strafbaar, ook in een ander land", "Dat mag, als het niet in Nederland gebeurt", "Dat mag, als de dochter het goed vindt"],
+    b: ["That is a crime, also in another country", "That is allowed if it doesn't happen in the Netherlands", "That is allowed if the daughter agrees"],
+    why: "*Besnijdenis van meisjes* (female genital mutilation) is always forbidden, also when parents have it done abroad. Veilig Thuis can help." },
+  { id: "g33", theme: "gov", keep: true, ok: 1,
+    nl: "Hoe oud moet je minstens zijn om in Nederland te trouwen?",
+    en: "What is the minimum age to marry in the Netherlands?",
+    a: ["16 jaar", "18 jaar", "21 jaar"],
+    b: ["16 years", "18 years", "21 years"],
+    why: "Both partners must be at least *18*. There are no exceptions." },
+  { id: "g34", theme: "gov",
+    nl: "Mila heeft een vriend. Haar broers willen haar slaan ‘voor de eer van de familie’. Wie kan ze bellen?",
+    en: "Mila has a boyfriend. Her brothers want to hit her ‘for the honour of the family’. Who can she call?",
+    a: ["Veilig Thuis", "De Huurcommissie", "De SVB"],
+    why: "Violence for ‘the honour of the family’ is a crime. *Veilig Thuis* helps, day and night, on 0800-2000. In danger? Call 112." },
+  { id: "g35", theme: "gov",
+    nl: "Hanna is getrouwd. Ze wil een eigen bankrekening. Wat is waar?",
+    en: "Hanna is married. She wants her own bank account. What is true?",
+    a: ["Ze mag zelf een rekening openen", "Haar man moet eerst toestemming geven", "Getrouwde mensen mogen maar één rekening hebben"],
+    b: ["She may open an account herself", "Her husband must give permission first", "Married people may have only one account"],
+    why: "A woman may have her own work, money and bank account. She doesn't need permission from her husband." },
+  { id: "g36", theme: "gov",
+    nl: "Wie beslist of een vrouw een hoofddoek draagt?",
+    en: "Who decides whether a woman wears a headscarf?",
+    a: ["De vrouw zelf", "Haar man of haar vader", "De gemeente"],
+    b: ["The woman herself", "Her husband or her father", "The gemeente"],
+    why: "You choose your own clothes and your own religion. Your family may not force you." },
+  { id: "g37", theme: "gov",
+    nl: "Een man pakt het paspoort van zijn vrouw af. Ze mag niet alleen naar buiten. Wat is waar?",
+    en: "A man takes away his wife's passport. She may not go out alone. What is true?",
+    a: ["Dat mag niet. Ze kan Veilig Thuis bellen", "Dat mag, want hij is haar man", "Dat mag, als ze nog geen Nederlands spreekt"],
+    b: ["That isn't allowed. She can call Veilig Thuis", "That is allowed, because he is her husband", "That is allowed if she doesn't speak Dutch yet"],
+    why: "Your partner may not control your life. *Veilig Thuis* gives free help, day and night: 0800-2000." },
+  { id: "g38", theme: "gov",
+    nl: "Een vrouw is zwanger en denkt aan een abortus. Wie neemt de beslissing?",
+    en: "A woman is pregnant and is thinking about an abortion. Who makes the decision?",
+    a: ["De vrouw zelf", "Haar man of haar vriend", "De rechter"],
+    b: ["The woman herself", "Her husband or boyfriend", "The judge"],
+    why: "The woman decides herself, after a talk with a doctor. Abortion is allowed until the *24th week* of the pregnancy." },
+  { id: "g39", theme: "gov",
+    nl: "De dochter van Erik wil automonteur worden. Erik zegt: ‘Dat is geen werk voor een vrouw.’ Wat is waar?",
+    en: "Erik's daughter wants to become a car mechanic. Erik says: ‘That is no job for a woman.’ What is true?",
+    a: ["Zijn dochter mag dat werk gewoon doen", "Dat werk is alleen voor mannen", "Een vader kiest het werk van zijn dochter"],
+    b: ["His daughter can simply do that work", "That work is only for men", "A father chooses his daughter's work"],
+    why: "Women and men have the same rights and the same chances, at school and at work." },
+
+  // New exam topic: digital contact
+  { id: "i35", theme: "inst",
+    nl: "Wat is de Berichtenbox van MijnOverheid?",
+    en: "What is the Berichtenbox of MijnOverheid?",
+    a: ["Een digitale brievenbus voor post van de overheid", "Een app waarmee je snel geld kunt lenen", "Een kastje naast je voordeur voor brieven"],
+    b: ["A digital letterbox for post from the government", "An app for borrowing money quickly", "A small box next to your front door for letters"],
+    why: "You log in to *MijnOverheid* with your DigiD. There you read digital post from the government, for example from the Belastingdienst." },
+  { id: "i36", theme: "inst",
+    nl: "Je krijgt een sms van ‘je bank’: ‘Klik snel op deze link, anders stopt je bankpas.’ Wat doe je?",
+    en: "You get a text message from ‘your bank’: ‘Click this link quickly, or your bank card will stop working.’ What do you do?",
+    a: ["Je klikt niet. Je belt zelf je bank", "Je klikt snel op de link", "Je stuurt je pincode terug"],
+    b: ["You don't click. You call your bank yourself", "You click the link quickly", "You send back your PIN"],
+    why: "This is *phishing*: a false message that tries to get your money or your data. A real bank never asks for your PIN." },
+  { id: "i37", theme: "inst",
+    nl: "Wat is een goed wachtwoord?",
+    en: "What is a good password?",
+    a: ["Een lang wachtwoord dat niemand kan raden", "Je eigen naam met je geboortejaar", "Hetzelfde korte woord voor alle websites"],
+    b: ["A long password that nobody can guess", "Your own name with your year of birth", "The same short word for all websites"],
+    why: "Use a different password for every website, and never give it to anyone." },
+  { id: "i38", theme: "inst",
+    nl: "Een onbekend nummer stuurt je: ‘Hoi mam, dit is mijn nieuwe nummer. Kun je snel geld overmaken?’ Wat doe je?",
+    en: "An unknown number texts you: ‘Hi mum, this is my new number. Can you send me money quickly?’ What do you do?",
+    a: ["Je belt je kind eerst op het oude nummer", "Je maakt het geld meteen over", "Je stuurt een foto van je bankpas"],
+    b: ["You first call your child on the old number", "You send the money straight away", "You send a photo of your bank card"],
+    why: "Criminals pretend to be someone you know. Always call the old number first. Did you pay already? Call your *bank* at once and go to the police." },
+  { id: "i39", theme: "inst",
+    nl: "Hoe heb je meestal contact met de overheid?",
+    en: "How do you usually have contact with the government?",
+    a: ["Digitaal, via een website of een app", "Op straat, met iemand van de gemeente", "Via je werkgever of je buren"],
+    b: ["Digitally, through a website or an app", "On the street, with someone from the gemeente", "Through your employer or your neighbours"],
+    why: "Most information and contact is *digitaal*. Do you need help with it? The *Informatiepunt Digitale Overheid* in the library helps for free." },
+  { id: "i40", theme: "inst",
+    nl: "Je hebt een nieuw paspoort nodig. Hoe maak je meestal een afspraak?",
+    en: "You need a new passport. How do you usually make an appointment?",
+    a: ["Online, op de website van de gemeente", "Online, op de website van de politie", "Met een brief aan de koning"],
+    b: ["Online, on the website of the gemeente", "Online, on the website of the police", "With a letter to the King"],
+    why: "You get a passport from the *gemeente*. You usually make the appointment online." },
+  { id: "i41", theme: "inst",
+    nl: "Je zoekt goede informatie over de regels van de overheid. Waar kijk je?",
+    en: "You are looking for good information about the rules of the government. Where do you look?",
+    a: ["Op rijksoverheid.nl", "In een reclame op internet", "In een bericht van een onbekende"],
+    b: ["On rijksoverheid.nl", "In an advertisement on the internet", "In a message from a stranger"],
+    why: "*rijksoverheid.nl* is the official website of the government. Your gemeente has its own website too." },
+  { id: "i42", theme: "inst",
+    nl: "Je hebt online schoenen gekocht en betaald. Nu blijkt dat de winkel nep is. Wat doe je?",
+    en: "You bought and paid for shoes online. Now it turns out that the shop is fake. What do you do?",
+    a: ["Je belt je bank en doet aangifte bij de politie", "Je betaalt nog een keer en wacht op de schoenen", "Je vraagt je geld terug bij de gemeente"],
+    b: ["You call your bank and report it to the police", "You pay once more and wait for the shoes", "You ask the gemeente for your money back"],
+    why: "Cheating people on the internet is a crime: *oplichting*. Be quick, because your bank can sometimes still stop the payment." },
+  { id: "i43", theme: "inst",
+    nl: "Je wilt een foto van het kind van je buren op internet zetten. Wat doe je eerst?",
+    en: "You want to put a photo of your neighbours' child on the internet. What do you do first?",
+    a: ["Je vraagt toestemming aan de ouders", "Je geeft het kind een cadeau", "Niets, want het is jouw foto"],
+    b: ["You ask the parents for permission", "You give the child a present", "Nothing, because it is your photo"],
+    why: "The law protects everyone's *privacy*. For a child under 16, the parents must agree." },
+  { id: "i44", theme: "inst",
+    nl: "Iemand bedreigt je op sociale media. Wat is waar?",
+    en: "Someone threatens you on social media. What is true?",
+    a: ["Dat is strafbaar, net als op straat", "Op internet gelden geen wetten", "Dat is vrijheid van meningsuiting"],
+    b: ["That is a crime, just like on the street", "There are no laws on the internet", "That is freedom of speech"],
+    why: "The law counts on the internet too. You can report a threat to the police: *aangifte doen*." },
+  { id: "i45", theme: "inst",
+    nl: "Je leest op sociale media iets vreemds over een nieuwe wet. Hoe weet je of het waar is?",
+    en: "On social media you read something strange about a new law. How do you know if it is true?",
+    a: ["Je zoekt het op bij een betrouwbare website", "Je kijkt hoeveel mensen het leuk vinden", "Je stuurt het naar al je vrienden"],
+    b: ["You look it up on a reliable website", "You look at how many people like it", "You send it to all your friends"],
+    why: "Not everything online is true. False news is called *nepnieuws*. Check it on a website that you can trust, such as rijksoverheid.nl." },
+  { id: "i46", theme: "inst",
+    nl: "Iemand weet het wachtwoord van jouw DigiD. Wat doe je?",
+    en: "Someone knows the password of your DigiD. What do you do?",
+    a: ["Meteen een nieuw wachtwoord maken", "Wachten tot er iets gebeurt", "Een nieuw paspoort aanvragen"],
+    b: ["Make a new password at once", "Wait until something happens", "Apply for a new passport"],
+    why: "With your DigiD, someone else can arrange things in your name. Keep your *wachtwoord* secret." },
+  { id: "h25", theme: "health",
+    nl: "Je wilt online een rekening sturen naar je zorgverzekeraar. Waarmee log je meestal in?",
+    en: "You want to send a bill to your health insurer online. What do you usually log in with?",
+    a: ["Met DigiD", "Met een OV-pas", "Met een recept"],
+    b: ["With DigiD", "With an OV-pas", "With a prescription"],
+    why: "A lot of health care is arranged online too. For that you often need your *DigiD*." },
+  { id: "w35", theme: "work",
+    nl: "Waar vind je de meeste vacatures?",
+    en: "Where do you find most job openings?",
+    a: ["Op websites met vacatures", "Op de website van DigiD", "In een brief van de Belastingdienst"],
+    b: ["On websites with job openings", "On the website of DigiD", "In a letter from the tax office"],
+    why: "Most companies put their *vacatures* online, for example on werk.nl. You often apply online too, with a form and your cv." },
+
+  // Numbers to know
+  { id: "w36", theme: "work", keep: true, ok: 1,
+    nl: "Je hebt een contract en je bent ziek. Hoeveel van je loon krijg je minstens?",
+    en: "You have a contract and you are ill. How much of your pay do you get at least?",
+    a: ["50%", "70%", "90%"],
+    why: "Your employer keeps paying at least *70%* of your wage, for up to two years." },
+  { id: "w37", theme: "work", keep: true, ok: 2,
+    nl: "Hoe lang moet je je jaaropgave minstens bewaren?",
+    en: "How long must you keep your jaaropgave at least?",
+    a: ["Eén maand", "Eén jaar", "Vijf jaar"],
+    b: ["One month", "One year", "Five years"],
+    why: "Keep your *jaaropgave* (the yearly statement of your pay) for at least *five years*." },
+  { id: "i47", theme: "inst", keep: true, ok: 1,
+    nl: "Vanaf welke leeftijd krijg je in 2026 AOW?",
+    en: "From what age do you get AOW, the state pension, in 2026?",
+    a: ["Vanaf 60 jaar", "Vanaf 67 jaar", "Vanaf 75 jaar"],
+    b: ["From 60", "From 67", "From 75"],
+    why: "The AOW age is *67* in 2026 and 2027. From 2028 it is 67 years and three months." },
+  { id: "i48", theme: "inst", keep: true, ok: 2,
+    nl: "Tot welke leeftijd van je kind kun je kinderbijslag krijgen?",
+    en: "Until what age of your child can you get kinderbijslag?",
+    a: ["Tot 12 jaar", "Tot 16 jaar", "Tot 18 jaar"],
+    b: ["Until 12", "Until 16", "Until 18"],
+    why: "The SVB pays *kinderbijslag* for children under *18*." },
+  { id: "i49", theme: "inst", keep: true, ok: 0,
+    nl: "Je komt voor lange tijd in Nederland wonen. Binnen hoeveel dagen moet je je inschrijven bij de gemeente?",
+    en: "You come to live in the Netherlands for a long time. Within how many days must you register at the gemeente?",
+    a: ["Binnen vijf dagen", "Binnen dertig dagen", "Binnen honderd dagen"],
+    b: ["Within five days", "Within thirty days", "Within a hundred days"],
+    why: "Do you stay longer than four months? Then you register within *five days* after you arrive." },
+  { id: "i50", theme: "inst", keep: true, ok: 1,
+    nl: "Vóór welke datum moet je meestal je belastingaangifte doen?",
+    en: "Before which date must you usually do your tax return?",
+    a: ["Vóór 1 januari", "Vóór 1 mei", "Vóór 1 september"],
+    b: ["Before 1 January", "Before 1 May", "Before 1 September"],
+    why: "Usually before *1 May*. You do it online, with your DigiD." },
+  { id: "i51", theme: "inst",
+    nl: "Je fiets is gestolen. Er is geen spoed. Welk nummer van de politie bel je?",
+    en: "Your bike has been stolen. There is no emergency. Which number of the police do you call?",
+    a: ["0900-8844", "112", "0800-9009"],
+    why: "*0900-8844* is the police when there is no hurry. *112* is only for emergencies. 0800-9009 is for a failure of gas or electricity." },
+  { id: "i52", theme: "inst", keep: true, ok: 1,
+    nl: "Vanaf welke leeftijd moet je in de trein of de bus een identiteitsbewijs kunnen laten zien?",
+    en: "From what age must you be able to show ID on the train or the bus?",
+    a: ["Vanaf 6 jaar", "Vanaf 12 jaar", "Vanaf 18 jaar"],
+    b: ["From 6", "From 12", "From 18"],
+    why: "In public transport it is from *12*. On the street it is from *14*." },
+  { id: "h26", theme: "health",
+    nl: "Er is brand in het huis van je buren. Welk nummer bel je?",
+    en: "There is a fire in your neighbours' house. Which number do you call?",
+    a: ["112", "0900-8844", "0800-9009"],
+    why: "*112* is for emergencies: ambulance, fire brigade and police." },
+  { id: "h27", theme: "health", keep: true, ok: 1,
+    nl: "Vanaf welke leeftijd betaal je premie voor de zorgverzekering?",
+    en: "From what age do you pay a premium for health insurance?",
+    a: ["Vanaf 12 jaar", "Vanaf 18 jaar", "Vanaf 25 jaar"],
+    b: ["From 12", "From 18", "From 25"],
+    why: "From *18*. Younger children are insured too, but nobody pays a premium for them." },
+  { id: "g40", theme: "gov",
+    nl: "Je denkt dat er geweld is bij je buren. Er is nu geen gevaar. Welk nummer bel je?",
+    en: "You think that there is violence in your neighbours' home. There is no danger right now. Which number do you call?",
+    a: ["0800-2000", "112", "0800-9009"],
+    why: "*0800-2000* is Veilig Thuis. It is free, day and night. In danger you call 112." },
+  { id: "g41", theme: "gov", keep: true, ok: 0,
+    nl: "Hoeveel leden heeft de Eerste Kamer?",
+    en: "How many members does the Eerste Kamer have?",
+    a: ["75 leden", "150 leden", "300 leden"],
+    b: ["75 members", "150 members", "300 members"],
+    why: "The Eerste Kamer has *75* members. The Tweede Kamer has *150*." },
+  { id: "g42", theme: "gov", keep: true, ok: 1,
+    nl: "Je komt niet uit de EU en je hebt geen Nederlands paspoort. Na hoeveel jaar in Nederland mag je stemmen voor de gemeenteraad?",
+    en: "You aren't from the EU and you have no Dutch passport. After how many years in the Netherlands may you vote for the gemeenteraad?",
+    a: ["Na twee jaar", "Na vijf jaar", "Na vijftien jaar"],
+    b: ["After two years", "After five years", "After fifteen years"],
+    why: "After *five years* of legal stay. EU citizens don't have to wait." },
+  { id: "o17", theme: "house",
+    nl: "Je hebt geen stroom en je buren ook niet. Welk nummer bel je?",
+    en: "You have no electricity, and your neighbours don't either. Which number do you call?",
+    a: ["0800-9009", "112", "0800-2000"],
+    why: "*0800-9009* is for a failure of gas or electricity, day and night. It is the same number in the whole country." },
+  { id: "k31", theme: "hist", keep: true, ok: 1,
+    nl: "Hoeveel provincies heeft Nederland?",
+    en: "How many provinces does the Netherlands have?",
+    a: ["10 provincies", "12 provincies", "15 provincies"],
+    b: ["10 provinces", "12 provinces", "15 provinces"],
+    why: "There are *12* provinces. Each one has its own capital." },
+  { id: "k32", theme: "hist", keep: true, ok: 1,
+    nl: "In welk jaar begon de Tweede Wereldoorlog voor Nederland?",
+    en: "In which year did the Second World War begin for the Netherlands?",
+    a: ["In 1914", "In 1940", "In 1953"],
+    why: "Germany attacked the Netherlands on 10 May *1940*. The occupation lasted until May 1945." },
+  { id: "k33", theme: "hist", keep: true, ok: 1,
+    nl: "In welk jaar was de grote overstroming in Zeeland?",
+    en: "In which year was the great flood in Zeeland?",
+    a: ["In 1940", "In 1953", "In 1995"],
+    why: "The flood of *1953* is called *de watersnoodramp*. After it, the Deltawerken were built." },
+  { id: "e15", theme: "edu", keep: true, ok: 0,
+    nl: "Op welke leeftijd beginnen de meeste kinderen op de basisschool?",
+    en: "At what age do most children start primary school?",
+    a: ["Als ze 4 jaar zijn", "Als ze 6 jaar zijn", "Als ze 8 jaar zijn"],
+    b: ["When they are 4", "When they are 6", "When they are 8"],
+    why: "Most children start at *4*. From *5* they must go to school: *leerplicht*." },
+  { id: "e16", theme: "edu", keep: true, ok: 1,
+    nl: "Tot welke leeftijd van hun kind zijn ouders aansprakelijk voor schade door het kind?",
+    en: "Until what age of their child are parents responsible for damage by the child?",
+    a: ["Tot 10 jaar", "Tot 16 jaar", "Tot 21 jaar"],
+    b: ["Until 10", "Until 16", "Until 21"],
+    why: "Until their child is *16*. From then on the child is responsible, and not the parents." },
+  { id: "c17", theme: "cust",
+    nl: "Op welke dag is het Koningsdag?",
+    en: "On which day is it Koningsdag?",
+    a: ["Op 27 april", "Op 5 mei", "Op 5 december"],
+    b: ["On 27 April", "On 5 May", "On 5 December"],
+    why: "*27 April* is the birthday of King Willem-Alexander. 5 May is Bevrijdingsdag, and 5 December is the evening of Sinterklaas." },
+  { id: "c18", theme: "cust", keep: true, ok: 1,
+    nl: "Je wilt trouwen. Hoe lang van tevoren moet je dat melden bij de gemeente?",
+    en: "You want to marry. How long before must you tell the gemeente?",
+    a: ["Minstens twee dagen", "Minstens twee weken", "Minstens twee jaar"],
+    b: ["At least two days", "At least two weeks", "At least two years"],
+    why: "Tell the gemeente at least *two weeks* before the wedding." },
 ];
 
 // FLIP CARDS
@@ -1829,7 +2196,140 @@ const CARDS = [
     when: [], tip: "The Netherlands was one of the six countries that started it in 1957, as the EEG." },
 ];
 
-// FACTS TO READ FIRST, per theme. Words between * are bold. Each word list is Dutch, English.
+// DUTCH EXAM WORDS, per theme. Each line has: the Dutch word, English, an example in Dutch, the same in English.
+// The word stands between * in the example. A fifth part is a tip. They are also the word lists in "Read first".
+const WORD_LISTS = {
+  work: [
+    ["de vacature", "job opening", "Karim ziet een leuke *vacature* op internet.", "Karim sees a nice job opening on the internet."],
+    ["solliciteren", "to apply for a job", "Je kunt *solliciteren* met een brief en een cv.", "You can apply for a job with a letter and a cv."],
+    ["het sollicitatie\u00ADgesprek", "job interview", "Nadia heeft morgen een *sollicitatiegesprek*.", "Nadia has a job interview tomorrow."],
+    ["de werkgever", "employer", "Je *werkgever* betaalt je loon.", "Your employer pays your wages."],
+    ["de werknemer", "employee", "Een *werknemer* werkt voor een bedrijf.", "An employee works for a company."],
+    ["het loon", "wage, pay", "Elke maand krijgt ze haar *loon*.", "Every month she gets her pay."],
+    ["bruto", "before tax", "Ze verdient *bruto* 2.600 euro per maand.", "She earns 2,600 euros a month before tax."],
+    ["netto", "after tax", "Ze krijgt *netto* minder, want de belasting is eraf.", "After tax she gets less, because the tax has been taken off."],
+    ["een vast contract", "permanent contract", "Een *vast contract* heeft geen einddatum.", "A permanent contract has no end date."],
+    ["het ontslag", "losing your job, dismissal", "Na zijn *ontslag* vraagt Youssef WW aan.", "After losing his job, Youssef applies for WW."],
+    ["de uitkering", "benefit", "Het UWV betaalt een *uitkering* als je je baan kwijt bent.", "The UWV pays a benefit when you have lost your job."],
+    ["de opleiding", "training, education", "Na een *opleiding* vind je vaak sneller werk.", "After training you often find work faster."],
+    ["de zelfstandige", "self-employed person", "Een *zelfstandige* regelt zijn eigen pensioen.", "A self-employed person arranges their own pension."],
+    ["de jaaropgave", "yearly statement of your pay", "Bewaar je *jaaropgave* minstens vijf jaar.", "Keep your yearly statement for at least five years."],
+  ],
+  inst: [
+    ["aanvragen", "to apply for", "Je kunt huurtoeslag *aanvragen* bij de Belastingdienst.", "You can apply for money towards your rent at the tax office."],
+    ["doorgeven", "to report, to pass on", "Je moet je nieuwe adres *doorgeven* aan de gemeente.", "You must report your new address to the gemeente."],
+    ["de aangifte", "tax return, or a report to the police", "Je fiets is gestolen. Je doet *aangifte* bij de politie.", "Your bike has been stolen. You report it to the police.", "Belastingaangifte is the tax return."],
+    ["verplicht", "compulsory", "Een zorgverzekering is *verplicht*.", "Health insurance is compulsory."],
+    ["het inkomen", "income", "Bij een hoger *inkomen* krijg je minder toeslag.", "With a higher income you get less toeslag."],
+    ["de toeslag", "money from the government towards your costs", "Met een laag inkomen kun je een *toeslag* krijgen.", "With a low income you can get money towards your costs."],
+    ["de schulden", "debts", "Heb je *schulden*? Vraag hulp bij de gemeente.", "Do you have debts? Ask the gemeente for help."],
+    ["de gegevens", "data, personal details", "Geef je *gegevens* niet aan een onbekende.", "Don't give your details to a stranger."],
+    ["de boete", "fine, penalty", "Je krijgt een *boete* als je door rood fietst.", "You get a fine if you cycle through a red light."],
+    ["het bezwaar", "objection", "Je kunt binnen zes weken *bezwaar* maken.", "You can object within six weeks."],
+    ["de beslissing", "decision", "Ik ben het niet eens met de *beslissing* van de gemeente.", "I don't agree with the decision of the gemeente."],
+    ["geldig", "valid", "Mijn paspoort is niet meer *geldig*.", "My passport is no longer valid."],
+    ["de verblijfs\u00ADvergunning", "residence permit", "Mei vraagt een *verblijfsvergunning* aan bij de IND.", "Mei applies for a residence permit at the IND."],
+    ["verlengen", "to extend", "Je moet je verblijfsvergunning op tijd *verlengen*.", "You must extend your residence permit in time."],
+    ["inloggen", "to log in", "Bij de overheid kun je *inloggen* met DigiD.", "You can log in to the government with DigiD."],
+    ["het wachtwoord", "password", "Geef je *wachtwoord* aan niemand.", "Don't give your password to anyone."],
+  ],
+  health: [
+    ["de klacht", "symptom, or a complaint", "Met deze *klacht* ga je naar de huisarts.", "With this symptom you go to the huisarts.", "Een klacht indienen is making a complaint, for example about bad service."],
+    ["de verwijzing", "referral", "Voor een specialist heb je een *verwijzing* nodig.", "For a specialist you need a referral."],
+    ["het recept", "prescription", "Met het *recept* ga je naar de apotheek.", "You take the prescription to the pharmacy."],
+    ["spoed", "urgent case, emergency", "Is het *spoed* in het weekend? Bel de huisartsenpost.", "Is it urgent at the weekend? Call the huisartsenpost."],
+    ["afzeggen", "to cancel", "Ik kan niet komen. Ik wil mijn afspraak *afzeggen*.", "I can't come. I want to cancel my appointment."],
+    ["de toestemming", "permission", "De huisarts vertelt niets zonder jouw *toestemming*.", "The huisarts tells nothing without your permission."],
+    ["vergoeden", "to pay back, to cover", "De basisverzekering *vergoedt* de huisarts.", "The basic insurance covers the huisarts."],
+    ["de premie", "monthly payment for insurance", "Elke maand betaal je *premie* aan je zorgverzekeraar.", "Every month you pay a premium to your health insurer."],
+    ["het eigen risico", "the first costs, which you pay yourself", "In 2026 is het *eigen risico* 385 euro.", "In 2026 the eigen risico is 385 euros."],
+    ["de bijsluiter", "leaflet with a medicine", "Lees eerst de *bijsluiter* van het medicijn.", "First read the leaflet of the medicine."],
+    ["de verlos\u00ADkundige", "midwife", "Een zwangere vrouw gaat naar de *verloskundige*.", "A pregnant woman goes to the midwife."],
+    ["zwanger", "pregnant", "Ze is vijf maanden *zwanger*.", "She is five months pregnant."],
+    ["de tolk", "interpreter", "Een *tolk* helpt als je de dokter niet begrijpt.", "An interpreter helps when you don't understand the doctor."],
+    ["de ggz", "mental health care", "De huisarts stuurt je naar de *ggz*.", "The huisarts sends you to mental health care."],
+  ],
+  gov: [
+    ["de wet", "law", "Iedereen moet zich aan de *wet* houden.", "Everyone must obey the law."],
+    ["de grondwet", "constitution", "In artikel 1 van de *Grondwet* staat dat iedereen gelijk is.", "Article 1 of the constitution says that everyone is equal."],
+    ["de regering", "government", "De ministers zitten in de *regering*.", "The ministers are in the government."],
+    ["de verkiezingen", "elections", "Er zijn meestal elke vier jaar *verkiezingen*.", "There are usually elections every four years."],
+    ["stemmen", "to vote", "Vanaf 18 jaar mag je *stemmen*.", "From 18 you may vote."],
+    ["gelijk", "equal", "Mannen en vrouwen zijn *gelijk* voor de wet.", "Men and women are equal before the law."],
+    ["de vrijheid", "freedom", "Je hebt de *vrijheid* om te zeggen wat je vindt.", "You have the freedom to say what you think."],
+    ["het geloof", "religion", "Je kiest zelf je *geloof*.", "You choose your own religion."],
+    ["de straf", "punishment", "De rechter beslist over de *straf*.", "The judge decides about the punishment."],
+    ["strafbaar", "forbidden by law, a crime", "Discriminatie is *strafbaar*.", "Discrimination is a crime."],
+    ["het misdrijf", "crime", "Huiselijk geweld is een *misdrijf*.", "Domestic violence is a crime."],
+    ["de zelf\u00ADbeschikking", "the right to decide about your own life", "*Zelfbeschikking* is het recht om zelf te kiezen.", "Self-determination is the right to choose for yourself."],
+    ["dwingen", "to force", "Niemand mag je *dwingen* om te trouwen.", "Nobody may force you to marry."],
+    ["het geweld", "violence", "Veilig Thuis helpt bij *geweld* in huis.", "Veilig Thuis helps with violence at home."],
+    ["het hoger beroep", "appeal to a higher court", "Ben je het niet eens met de rechter? Je kunt in *hoger beroep* gaan.", "Don't you agree with the judge? You can appeal."],
+  ],
+  house: [
+    ["huren", "to rent", "Wij *huren* een huis van een woningcorporatie.", "We rent a house from a housing association."],
+    ["de huurder", "tenant", "De *huurder* betaalt elke maand huur.", "The tenant pays rent every month."],
+    ["de verhuurder", "landlord", "De *verhuurder* moet het dak repareren.", "The landlord must repair the roof."],
+    ["de borg", "deposit", "Je krijgt de *borg* terug als alles in orde is.", "You get the deposit back if everything is in order."],
+    ["zich inschrijven", "to register", "Je kunt je vroeg *inschrijven* voor een huurhuis.", "You can register early for a rented home."],
+    ["verhuizen", "to move house", "We *verhuizen* volgende maand naar Utrecht.", "Next month we are moving to Utrecht."],
+    ["de meterstand", "meter reading", "Elk jaar geef je de *meterstand* door.", "Every year you report the meter reading."],
+    ["de energie\u00ADrekening", "energy bill", "Met een korte douche wordt je *energierekening* lager.", "With a short shower your energy bill goes down."],
+    ["het onderhoud", "maintenance, repairs", "Het grote *onderhoud* is voor de verhuurder.", "The big repairs are for the landlord."],
+    ["de storing", "failure of gas, water or electricity", "Bij een *storing* van de stroom bel je 0800-9009.", "When the electricity fails, you call 0800-9009."],
+    ["het afval", "waste, rubbish", "Je moet je *afval* scheiden: papier, glas en gft.", "You must separate your waste: paper, glass, and food and garden waste."],
+    ["het grofvuil", "large waste, such as an old sofa", "De gemeente haalt het *grofvuil* op.", "The gemeente collects the large waste."],
+    ["het statiegeld", "money back for bottles and cans", "In de supermarkt krijg je *statiegeld* terug.", "At the supermarket you get the deposit on bottles back."],
+  ],
+  hist: [
+    ["de oorlog", "war", "De *oorlog* duurde in Nederland van 1940 tot 1945.", "In the Netherlands the war lasted from 1940 to 1945."],
+    ["de bezetting", "occupation", "Tijdens de *bezetting* was Duitsland de baas in Nederland.", "During the occupation Germany was in charge in the Netherlands."],
+    ["de bevrijding", "liberation", "Op 5 mei vieren we de *bevrijding*.", "On 5 May we celebrate the liberation."],
+    ["herdenken", "to remember, to honour", "Op 4 mei *herdenken* we de slachtoffers van de oorlog.", "On 4 May we remember the victims of the war."],
+    ["het slachtoffer", "victim", "Er waren meer dan 100.000 Joodse *slachtoffers*.", "There were more than 100,000 Jewish victims."],
+    ["onderduiken", "to go into hiding", "Anne Frank moest *onderduiken*.", "Anne Frank had to go into hiding."],
+    ["Joods", "Jewish", "Anne Frank was *Joods*.", "Anne Frank was Jewish."],
+    ["de slavernij", "slavery", "Op Keti Koti denken we aan het einde van de *slavernij*.", "At Keti Koti we think of the end of slavery."],
+    ["de kolonie", "colony", "Suriname was een *kolonie* van Nederland.", "Suriname was a colony of the Netherlands."],
+    ["de over\u00ADstroming", "flood", "In 1953 was er een grote *overstroming*.", "In 1953 there was a great flood."],
+    ["de dijk", "dike", "Een *dijk* beschermt het land tegen het water.", "A dike protects the land against the water."],
+    ["de hoofdstad", "capital city", "Amsterdam is de *hoofdstad* van Nederland.", "Amsterdam is the capital of the Netherlands."],
+    ["het volkslied", "national anthem", "Het Wilhelmus is het *volkslied*.", "The Wilhelmus is the national anthem."],
+    ["de vluchteling", "refugee", "Een *vluchteling* moet weg uit zijn eigen land.", "A refugee has to leave their own country."],
+    ["het openbaar vervoer", "public transport", "De trein en de bus zijn *openbaar vervoer*.", "The train and the bus are public transport."],
+  ],
+  edu: [
+    ["de basis\u00ADschool", "primary school", "Kinderen van 4 tot 12 jaar gaan naar de *basisschool*.", "Children from 4 to 12 go to primary school."],
+    ["de middelbare school", "secondary school", "Na groep 8 ga je naar de *middelbare school*.", "After groep 8 you go to secondary school."],
+    ["de leerplicht", "the duty to go to school", "De *leerplicht* begint als je kind 5 jaar is.", "The duty to go to school starts when your child is 5."],
+    ["de leerling", "pupil", "De leraar praat met de *leerling*.", "The teacher talks to the pupil."],
+    ["de ouder\u00ADbijdrage", "extra money for school from the parents", "De *ouderbijdrage* is vrijwillig.", "The extra money from parents is voluntary."],
+    ["vrijwillig", "voluntary, not compulsory", "Meehelpen op school is *vrijwillig*.", "Helping at school is voluntary."],
+    ["de kinderopvang", "childcare", "Een kind van 2 kan naar de *kinderopvang*.", "A child of 2 can go to childcare."],
+    ["opvoeden", "to raise a child", "Kinderen *opvoeden* is soms moeilijk.", "Raising children is sometimes difficult."],
+    ["de schade", "damage", "De ouders betalen de *schade* aan het raam.", "The parents pay for the damage to the window."],
+    ["aan\u00ADsprakelijk", "responsible, you must pay", "Ouders zijn *aansprakelijk* voor hun kind van 10.", "Parents are responsible for their child of 10."],
+    ["geslaagd", "passed (an exam)", "Gefeliciteerd! Je bent *geslaagd*.", "Congratulations! You have passed."],
+    ["de studie\u00ADfinanciering", "money for students", "DUO geeft *studiefinanciering* aan studenten.", "DUO gives money to students."],
+  ],
+  cust: [
+    ["de afspraak", "appointment", "Ik heb om tien uur een *afspraak*.", "I have an appointment at ten o'clock."],
+    ["op tijd", "on time", "Kom *op tijd*, of bel als je later bent.", "Come on time, or call if you are late."],
+    ["samenwonen", "to live together", "Je mag *samenwonen* zonder te trouwen.", "You may live together without marrying."],
+    ["trouwen", "to marry", "Je kunt *trouwen* bij de gemeente.", "You can marry at the gemeente."],
+    ["scheiden", "to divorce", "Om te *scheiden* heb je een advocaat nodig.", "To divorce, you need a lawyer.", "Afval scheiden is separating waste."],
+    ["de buren", "neighbours", "Praat eerst rustig met je *buren*.", "First talk calmly with your neighbours."],
+    ["de feestdag", "public holiday", "Koningsdag is een officiële *feestdag*.", "Koningsdag is an official public holiday."],
+    ["het vrijwilligers\u00ADwerk", "volunteer work", "Door *vrijwilligerswerk* leer je mensen kennen.", "Through volunteer work you get to know people."],
+    ["de gewoonte", "custom, habit", "Elke familie heeft haar eigen *gewoontes*.", "Every family has its own customs."],
+    ["overleden", "died", "Zijn vader is gisteren *overleden*.", "His father died yesterday."],
+    ["de uitvaart", "funeral", "De *uitvaart* is binnen zes werkdagen.", "The funeral is within six working days."],
+    ["gecondoleerd", "my condolences", "Iemand is overleden. Je zegt: ‘*Gecondoleerd*.’", "Someone has died. You say: ‘My condolences.’"],
+    ["beterschap", "get well soon", "Iemand is ziek. Je zegt: ‘*Beterschap*.’", "Someone is ill. You say: ‘Get well soon.’"],
+  ],
+};
+
+// FACTS TO READ FIRST, per theme. Words between * are bold. The Dutch words come from the word cards.
 const FACTS = {
   work: {
     know: [
@@ -1861,7 +2361,6 @@ const FACTS = {
       "Talk about your work and pay in a *beoordelingsgesprek*.",
       "Talk to the UWV or gemeente before you start a business. Your benefit can change or stop.",
     ],
-    words: [["solliciteren", "apply for a job"], ["vacature", "job opening"], ["werkgever", "employer"], ["werknemer", "employee"], ["ontslag", "losing your job"], ["uitkering", "benefit"], ["opleiding", "training, education"], ["zelfstandige", "self-employed person"]],
   },
   inst: {
     know: [
@@ -1895,7 +2394,6 @@ const FACTS = {
       "Can't pay the local tax? Ask the gemeente for *kwijtschelding*.",
       "Extend a temporary residence permit at the IND in its last three months.",
     ],
-    words: [["aanvragen", "apply for"], ["doorgeven", "report a change"], ["aangifte", "tax return, or a report to the police"], ["verplicht", "compulsory"], ["inkomen", "income"], ["schulden", "debts"], ["gegevens", "data, details"], ["boete", "a fine, penalty"]],
   },
   health: {
     know: [
@@ -1922,7 +2420,6 @@ const FACTS = {
       "Send a bill to your insurer (*declareren*).",
       "Pay the eigen risico in parts.",
     ],
-    words: [["klacht", "symptom, complaint"], ["recept", "prescription"], ["spoed", "urgent case"], ["afspraak afzeggen", "cancel an appointment"], ["toestemming", "permission"], ["vergoeden", "pay back"], ["premie", "insurance payment"], ["bijsluiter", "leaflet with a medicine"], ["verloskundige", "midwife"], ["ggz", "mental health care"]],
   },
   gov: {
     know: [
@@ -1949,7 +2446,6 @@ const FACTS = {
       "Travel in the EU, for example to Belgium without a visa.",
       "Marry at the gemeente first. A religious ceremony may only come after that.",
     ],
-    words: [["wet", "law"], ["grondwet", "constitution"], ["regering", "government"], ["verkiezingen", "elections"], ["stemmen", "vote"], ["gelijk", "equal"], ["vrijheid", "freedom"], ["straf", "punishment"]],
   },
   house: {
     know: [
@@ -1974,7 +2470,6 @@ const FACTS = {
       "Read your energy bill, and save energy.",
       "Talk to your landlord first about repairs. No solution? Go to the *Huurcommissie*.",
     ],
-    words: [["huren", "rent"], ["huurder", "tenant"], ["verhuurder", "landlord"], ["meterstand", "meter reading"], ["verhuizen", "move house"], ["energierekening", "energy bill"], ["borg", "deposit"], ["onderhoud", "maintenance, repairs"]],
   },
   hist: {
     know: [
@@ -2000,7 +2495,6 @@ const FACTS = {
       "Plan and pay for a train or bus trip.",
       "Check in and out with your bank card or OV‑pas (*OVpay*). The old OV‑chipkaart works until the end of 2027.",
     ],
-    words: [["bezetting", "occupation"], ["bevrijding", "liberation"], ["herdenken", "remember, honour"], ["slavernij", "slavery"], ["overstroming", "flood"], ["dijk", "dike"], ["hoofdstad", "capital"], ["volkslied", "national anthem"]],
   },
   edu: {
     know: [
@@ -2024,7 +2518,6 @@ const FACTS = {
       "From 18, pupils at secondary school can also ask DUO for money.",
       "For a religious holiday, tell the school at least two days before.",
     ],
-    words: [["basisschool", "primary school"], ["middelbare school", "secondary school"], ["opvoeden", "raise a child"], ["aansprakelijk", "responsible, must pay"], ["schade", "damage"], ["geslaagd", "passed"]],
   },
   cust: {
     know: [
@@ -2046,7 +2539,72 @@ const FACTS = {
       "Tell the gemeente at least two weeks before you marry.",
       "Arrange a funeral (*uitvaart*) between 36 hours and six working days after the death.",
     ],
-    words: [["afspraak", "appointment"], ["op tijd", "on time"], ["samenwonen", "live together"], ["trouwen", "marry"], ["buren", "neighbours"], ["feestdag", "public holiday"]],
+  },
+  new: {
+    parts: [
+      ["The Holocaust", [
+        "In the *Holocaust*, Nazi Germany murdered about six million Jews.",
+        "Germany occupied the Netherlands from 1940 to 1945. About 102,000 Jews from the Netherlands were murdered, about three out of four.",
+        "From 1942 Jews had to wear a yellow star. They were kept out of cinemas, swimming pools and normal schools.",
+        "Most were first taken to camp *Westerbork*, and then by train to camps such as Auschwitz and Sobibor.",
+        "Some people went into hiding (*onderduiken*), such as *Anne Frank*, who wrote a diary.",
+        "The Nazis also murdered *Roma and Sinti*.",
+        "*Antisemitisme*, hatred of Jews, is forbidden by law. Denying the Holocaust in public is a crime too.",
+        "*4 mei* is for remembering the victims. *5 mei* is for celebrating the liberation.",
+      ]],
+      ["Women decide for themselves", [
+        "*Zelfbeschikking* means that you decide about your own life and body.",
+        "A woman chooses for herself if she works, studies, marries, has children or wears a headscarf.",
+        "She may have her own money and bank account. She needs no permission from her husband or family.",
+        "She can ask for a divorce alone, with a lawyer.",
+        "She decides herself about birth control and abortion. Abortion is allowed until the 24th week.",
+        "You must be *18* to marry. Forcing someone to marry is a crime.",
+        "Also crimes: hitting your partner or child, violence for ‘the honour of the family’, forced sex (also in a marriage) and *besnijdenis van meisjes*.",
+        "*Veilig Thuis* helps for free, day and night: 0800-2000. In danger you call 112.",
+      ]],
+      ["Digital contact", [
+        "Contact with the government is mostly online. You make most appointments online too.",
+        "*DigiD* is your login for the government, and often for health care. Never share it.",
+        "In the *Berichtenbox* of MijnOverheid you get digital post from the government.",
+        "Someone may help you through *DigiD Machtigen*. They log in with their own DigiD.",
+        "The *Informatiepunt Digitale Overheid* in the library helps for free with DigiD and forms.",
+        "Give your *BSN* only to organisations that need it.",
+        "*Phishing* is a false message that tries to get your money or data. Don't click. Call the bank or organisation yourself.",
+        "Threats and fraud are crimes on the internet too. You can report them to the police.",
+      ]],
+    ],
+  },
+  num: {
+    parts: [
+      ["Ages", [
+        ["4", "most children start school"], ["5", "school is compulsory"], ["12", "show ID in public transport"], ["14", "show ID on the street"],
+        ["16", "parents no longer pay for damage by their child"], ["18", "vote, marry, pay for health insurance. School until then if you have no diploma"],
+        ["21", "the full minimum wage"], ["67", "AOW, the state pension, in 2026 and 2027"],
+      ]],
+      ["Time limits", [
+        ["3 days", "register a birth"], ["5 days", "report that you have moved. Also: register when you come to live here"],
+        ["6 working days", "the latest day for a funeral"], ["1 week", "ask for WW, before or after your first day without work"],
+        ["2 weeks", "tell the gemeente before you marry"], ["4 weeks", "report a change for your toeslagen"], ["6 weeks", "object to a decision (*bezwaar*)"],
+        ["2 years", "your employer pays when you are ill"], ["5 years", "keep your jaaropgave. Also: legal stay before you may vote for the gemeenteraad"],
+        ["1 May", "do your tax return before this date"], ["31 December", "the last day to cancel your health insurance"],
+      ]],
+      ["Phone numbers", [
+        ["112", "emergency: ambulance, fire brigade, police"], ["0900-8844", "police, no emergency"],
+        ["0800-2000", "Veilig Thuis, for violence at home"], ["0800-9009", "failure of gas or electricity"],
+      ]],
+      ["Money", [
+        ["€385", "eigen risico in 2026"], ["8%", "holiday pay, at least"], ["70%", "of your pay when you are ill, at least"],
+        ["2 months", "of basic rent is the highest deposit (*borg*)"],
+      ]],
+      ["Country and government", [
+        ["12", "provinces"], ["150", "members of the Tweede Kamer"], ["75", "members of the Eerste Kamer"], ["4 years", "between elections for the Tweede Kamer"],
+        ["1940–1945", "the German occupation"], ["1953", "the great flood"],
+      ]],
+      ["Days", [
+        ["27 April", "Koningsdag"], ["4 May", "remembering the dead, two minutes of silence at 20:00"], ["5 May", "Bevrijdingsdag"],
+        ["1 July", "Keti Koti, the end of slavery"], ["25 December", "Eerste Kerstdag"],
+      ]],
+    ],
   },
 };
 
@@ -2092,6 +2650,56 @@ for (const [id, [name, capital, ...others]] of Object.entries(PROVINCES)) {
   });
 }
 
+// CITIES on the map: name, province, place of the dot, two wrong answers, and something to remember
+const CITIES = {
+  amsterdam: ["Amsterdam", "nh", [186.9, 224.3], "Rotterdam", "Zwolle", "It is the capital of the Netherlands."],
+  rotterdam: ["Rotterdam", "zh", [138.4, 307.5], "Amsterdam", "Eindhoven", "It has the biggest port in Europe."],
+  denhaag: ["Den Haag", "zh", [116.6, 279.5], "Utrecht", "Middelburg", "The government and the Tweede Kamer work here."],
+  utrecht: ["Utrecht", "ut", [208.3, 277.3], "Den Haag", "Arnhem", "The city and the province have the same name."],
+  almere: ["Almere", "fl", [222.1, 225.0], "Arnhem", "Rotterdam", "The whole city is on land that used to be water."],
+  eindhoven: ["Eindhoven", "nb", [249.9, 395.7], "Breda", "Maastricht", "It is the biggest city in the province."],
+  breda: ["Breda", "nb", [168.7, 371.3], "Middelburg", "Eindhoven", "It is close to Belgium."],
+  arnhem: ["Arnhem", "ge", [299.5, 293.4], "Utrecht", "Enschede", "It is the capital of the province."],
+  enschede: ["Enschede", "ov", [411.4, 251.1], "Zwolle", "Arnhem", "It is close to Germany."],
+  zwolle: ["Zwolle", "ov", [324.4, 197.2], "Arnhem", "Groningen", "It is the capital of the province."],
+  groningen: ["Groningen", "gr", [372.6, 66], "Leeuwarden", "Zwolle", "The city and the province have the same name."],
+  leeuwarden: ["Leeuwarden", "fr", [288, 71], "Groningen", "Assen", "It is the capital of the province."],
+  maastricht: ["Maastricht", "li", [278.3, 506.4], "Eindhoven", "Nijmegen", "It is the capital of the province."],
+  middelburg: ["Middelburg", "ze", [36.7, 383.5], "Den Haag", "Breda", "It is the capital of the province."],
+};
+for (const [id, [name, province, dot, wrong1, wrong2, more]] of Object.entries(CITIES)) {
+  QUESTIONS.push({
+    id: "s-" + id, theme: "hist", dot,
+    nl: "Kijk naar de kaart. Welke stad ligt bij de blauwe stip?",
+    en: "Look at the map. Which city is at the blue dot?",
+    a: [name, wrong1, wrong2],
+    why: `This is *${name}*, in ${PROVINCES[province][0]}. ${more}`,
+  });
+}
+
+// NAMES for the two maps to study first: text, x, y, and where the text starts. Cities also have a dot.
+const MAP_NAMES = {
+  provinces: [
+    ["Groningen", 403, 92], ["Friesland", 301, 104], ["Drenthe", 384, 143], ["Noord-", 184, 168], ["Holland", 184, 186], ["Flevoland", 253, 209],
+    ["Overijssel", 372, 212], ["Utrecht", 224, 279], ["Gelderland", 318, 266], ["Zuid-", 147, 284], ["Holland", 147, 302], ["Zeeland", 66, 422],
+    ["Noord-Brabant", 214, 388], ["Limburg", 318, 420],
+  ],
+  cities: [
+    ["Amsterdam", 183, 211, "middle", CITIES.amsterdam[2]], ["Rotterdam", 129, 317, "end", CITIES.rotterdam[2]], ["Den Haag", 107, 281, "end", CITIES.denhaag[2]],
+    ["Utrecht", 217, 283, "start", CITIES.utrecht[2]], ["Almere", 231, 233, "start", CITIES.almere[2]], ["Haarlem", 148, 229, "end", [157.6, 222.4]],
+    ["Lelystad", 246, 187, "middle", [251.2, 197.6]], ["Zwolle", 333, 203, "start", CITIES.zwolle[2]], ["Enschede", 402, 262, "end", CITIES.enschede[2]],
+    ["Arnhem", 308, 296, "start", CITIES.arnhem[2]], ["Nijmegen", 302, 332, "start", [292.9, 324.2]], ["Den Bosch", 240, 354, "start", [231.1, 347.5]],
+    ["Tilburg", 202, 392, "middle", [202.2, 372.9]], ["Breda", 160, 377, "end", CITIES.breda[2]], ["Eindhoven", 250, 415, "middle", CITIES.eindhoven[2]],
+    ["Middelburg", 14, 371, "start", CITIES.middelburg[2]], ["Maastricht", 269, 512, "end", CITIES.maastricht[2]], ["Leeuwarden", 288, 91, "middle", CITIES.leeuwarden[2]],
+    ["Groningen", 373, 54, "middle", CITIES.groningen[2]], ["Assen", 381, 115, "start", [371.7, 109.5]],
+  ],
+};
+FACTS.map = { parts: [
+  ["The 12 provinces", "provinces"],
+  ["Big cities and capitals of provinces", "cities"],
+  ["Province and capital", Object.values(PROVINCES).map(([name, capital]) => [name, capital])],
+] };
+
 // THEMES. test = how many of the 40 questions in a test, like in DUO's two practice exams.
 const THEMES = [
   { id: "work", name: "Work and income", test: 9 },
@@ -2105,10 +2713,31 @@ const THEMES = [
 ];
 const MINUTES = 45;
 
+// EXTRA PRACTICE: questions from different themes together. They count for their own theme too.
+const onMap = question => Boolean(question.map || question.dot);
+const SETS = [
+  { id: "new", name: "New exam topics", ids: [
+    "k03", "k04", "k17", "k18", "k20", "k21", "k22", "k23", "k24", "k25", "k26", "k27", "k28", "k29", "k30",
+    "w20", "g11", "g12", "g18", "g26", "g27", "g28", "g29", "g30", "g31", "g32", "g33", "g34", "g35", "g36", "g37", "g38", "g39",
+    "i07", "i08", "i23", "i24", "i35", "i36", "i37", "i38", "i39", "i40", "i41", "i42", "i43", "i44", "i45", "i46", "h25", "w35"] },
+  { id: "num", name: "Numbers", ids: [
+    "w03", "w10", "w21", "w29", "w36", "w37", "i05", "i10", "i12", "i17", "i18", "i47", "i48", "i49", "i50", "i51", "i52",
+    "h03", "h09", "h10", "h26", "h27", "g04", "g07", "g23", "g33", "g40", "g41", "g42", "o05", "o08", "o17",
+    "k30", "k31", "k32", "k33", "e01", "e02", "e15", "e16", "c10", "c17", "c18"] },
+  { id: "map", name: "Map", ids: ["k09", "k10", "k19", "k31", ...QUESTIONS.filter(onMap).map(question => question.id)] },
+];
+
+// The words from the lists, each with its own id, such as "vacature"
+const WORDS = Object.entries(WORD_LISTS).flatMap(([theme, list]) => list.map(([nl, en, example, translation, tip]) => ({
+  id: nl.replace(/^(de|het|een|zich) /, "").toLowerCase().replace(/[^a-z]/g, ""), theme, nl, en, example, translation, tip,
+})));
+
 for (const question of QUESTIONS) question.ok ??= 0;
 const questionById = new Map(QUESTIONS.map(question => [question.id, question]));
 const cardById = new Map(CARDS.map(card => [card.id, card]));
-const themeName = id => THEMES.find(theme => theme.id === id).name;
+const wordById = new Map(WORDS.map(word => [word.id, word]));
+const themeName = id => [...THEMES, ...SETS].find(theme => theme.id === id).name;
+const withoutHyphens = text => text.replaceAll("\u00AD", "");
 
 // ---------------------------------------------------------------- small helpers
 
@@ -2123,15 +2752,13 @@ function make(tag, props = {}, ...children) {
 // Turns "a *vast contract*" into text with a bold part
 const rich = text => text.split("*").map((part, i) => (i % 2 ? make("b", {}, part) : part));
 
-function icon(name) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "icon");
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute("href", "#i-" + name);
-  svg.append(use);
-  return svg;
+function drawing(tag, props = {}, ...children) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(props)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
 }
+const icon = name => drawing("svg", { class: "icon", "aria-hidden": "true" }, drawing("use", { href: "#i-" + name }));
 
 function shuffle(list) {
   const copy = [...list];
@@ -2320,21 +2947,21 @@ async function listen(question, order) {
 
 const orderFor = question => (question.keep ? [0, 1, 2] : shuffle([0, 1, 2]));
 
-function drawMap(figure, province) {
-  figure.hidden = !province;
-  if (!province) return figure.replaceChildren();
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 8 456 526");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Map of the Netherlands with one province in blue");
-  for (const [id, line] of Object.entries(MAP)) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", line);
-    if (id === province) path.setAttribute("class", "on");
-    svg.append(path);
-  }
-  figure.replaceChildren(svg);
+// The map of the Netherlands, with one province in blue if you like, and with dots and names on top
+const country = (label, blue, ...onTop) => drawing("svg", { viewBox: "0 8 456 526", role: "img", "aria-label": label },
+  ...Object.entries(MAP).map(([id, d]) => drawing("path", id === blue ? { d, class: "on" } : { d })), ...onTop);
+const mapDot = ([cx, cy], r) => drawing("circle", { cx, cy, r });
+
+function drawMap(figure, question) {
+  figure.hidden = !onMap(question);
+  figure.replaceChildren(...(question.map ? [country("Map of the Netherlands with one province in blue", question.map)]
+    : question.dot ? [country("Map of the Netherlands with a blue dot on one city", null, mapDot(question.dot, 12))]
+    : []));
 }
+
+const studyMap = kind => make("figure", { className: "map names" }, country(`Map with the names of the ${kind}`, null,
+  ...MAP_NAMES[kind].filter(([, , , , place]) => place).map(([, , , , place]) => mapDot(place, 6)),
+  ...MAP_NAMES[kind].map(([text, x, y, from = "middle"]) => drawing("text", { x, y, "text-anchor": from }, text))));
 
 // Makes the three answer buttons once. Gives back a function that shows a question in them.
 function questionBlock(prefix, onPick) {
@@ -2352,7 +2979,7 @@ function questionBlock(prefix, onPick) {
     el(prefix + "-nl").textContent = question.nl;
     el(prefix + "-en").textContent = question.en;
     el(prefix + "-en").hidden = !english;
-    drawMap(el(prefix + "-map"), question.map);
+    drawMap(el(prefix + "-map"), question);
     places.forEach(({ button, nl, en, mark }, place) => {
       const answer = order[place];
       const kind = !reveal ? (answer === picked ? "picked" : "") : answer === question.ok ? "right" : answer === picked ? "wrong" : "rest";
@@ -2377,6 +3004,8 @@ const isWrong = question => progress.q[question.id]?.r === 0;
 function questionsIn(theme) {
   if (theme === "all") return QUESTIONS;
   if (theme === "wrong") return QUESTIONS.filter(isWrong);
+  const set = SETS.find(({ id }) => id === theme);
+  if (set) return set.ids.map(id => questionById.get(id));
   return QUESTIONS.filter(question => question.theme === theme);
 }
 
@@ -2459,17 +3088,22 @@ function chooseTheme(id) {
 }
 
 function drawFacts() {
-  const facts = FACTS[state.train.theme];
+  const theme = state.train.theme;
+  const facts = FACTS[theme];
   el("facts").hidden = !facts;
   if (!facts) return;
-  const items = list => list.map(text => make("li", {}, ...rich(text)));
-  el("facts-title").textContent = "Read first: " + themeName(state.train.theme).toLowerCase();
-  el("facts-know").replaceChildren(...items(facts.know));
-  el("facts-how").replaceChildren(...items(facts.how));
-  el("facts-words").replaceChildren(...facts.words.map(([nl, en]) => make("div", {}, make("dt", { lang: "nl" }, nl), make("dd", {}, en))));
+  const list = items => make("ul", {}, ...items.map(text => make("li", {}, ...rich(text))));
+  const pairs = (items, className, lang) => make("dl", { className }, ...items.map(([term, text]) =>
+    make("div", {}, make("dt", { lang }, term), make("dd", {}, ...rich(text)))));
+  const parts = facts.parts
+    ? facts.parts.map(([title, what]) => [title, typeof what === "string" ? studyMap(what) : typeof what[0] === "string" ? list(what) : pairs(what, "figures", "en")])
+    : [["Know", list(facts.know)], ["Know how to", list(facts.how)],
+       ["Dutch words", pairs(WORDS.filter(word => word.theme === theme).map(word => [word.nl, word.en]), "terms", "nl")]];
+  el("facts-title").textContent = theme === "map" ? "Look first: the map with all names" : "Read first: " + themeName(theme).toLowerCase();
+  el("facts-body").replaceChildren(...parts.flatMap(([title, node]) => [make("h3", {}, title), node]));
 }
 
-const themeRows = [{ id: "all", name: "All themes" }, { id: "wrong", name: "My mistakes" }, ...THEMES];
+const themeRows = [{ id: "all", name: "All themes" }, { id: "wrong", name: "My mistakes" }, ...THEMES, ...SETS];
 
 function drawCounts() {
   for (const { id, name } of themeRows) {
@@ -2497,8 +3131,8 @@ function startTest() {
   const leastUsed = list => shuffle(list).sort((a, b) => (used[a.id] ?? 0) - (used[b.id] ?? 0));
   const chosen = THEMES.flatMap(theme => {
     const all = leastUsed(questionsIn(theme.id));
-    const map = all.filter(question => question.map).slice(0, 1);
-    return [...map, ...all.filter(question => !question.map).slice(0, theme.test - map.length)];
+    const map = all.filter(onMap).slice(0, 1);
+    return [...map, ...all.filter(question => !onMap(question)).slice(0, theme.test - map.length)];
   });
   const questions = shuffle(chosen);
   const now = Date.now();
@@ -2645,7 +3279,7 @@ function drawResult() {
   el("result-wrong").hidden = !wrong.length;
   el("result-review").replaceChildren(...wrong.map(({ question, pick }) => {
     const map = make("figure", { className: "map" });
-    drawMap(map, question.map);
+    drawMap(map, question);
     const inEnglish = answer => (question.b ? ` (${question.b[answer]})` : "");
     return make("li", {},
       make("p", { lang: "nl" }, make("b", {}, question.nl)),
@@ -2663,8 +3297,27 @@ function drawResult() {
 
 let cardsTouched = false;
 
-// In "org" mode an item is a card, such as "uwv". In "case" mode it is one situation, such as "uwv-0".
+// Two piles, and each can be asked in two ways. An item is one thing to know: "uwv" is a card and "uwv-0" its first
+// situation, "w-loon" is a Dutch word and "e-loon" the same word asked in English.
+const MODES = {
+  org: { pile: "org", name: "Name first", other: "case", done: "You know these organisations",
+    then: "Now turn it around: you see a situation and you name the organisation. The exam asks it that way too." },
+  case: { pile: "org", name: "Situation first", other: "org", done: "You know where to go",
+    then: "You can go through them once more, or look at the organisations." },
+  nl: { pile: "word", name: "Dutch first", other: "en", done: "You know these words",
+    then: "Now turn it around: you see the English and you say the Dutch word." },
+  en: { pile: "word", name: "English first", other: "nl", done: "You can say these words in Dutch",
+    then: "You can go through them once more, or choose another theme." },
+};
+const PILES = {
+  org: { all: "All cards", groups: GROUPS, signs: CARDS.map(card => [card.group, card.id, card.name]) },
+  word: { all: "All words", groups: THEMES.map(theme => [theme.id, theme.name]), signs: WORDS.map(word => [word.theme, "w-" + word.id, word.nl]) },
+};
+
 function itemsIn(mode, group) {
+  if (MODES[mode].pile === "word") {
+    return WORDS.filter(word => group === "all" || word.theme === group).map(word => (mode === "nl" ? "w-" : "e-") + word.id);
+  }
   const cards = CARDS.filter(card => group === "all" || card.group === group);
   return mode === "org" ? cards.map(card => card.id) : cards.flatMap(card => card.when.map((_, i) => `${card.id}-${i}`));
 }
@@ -2680,53 +3333,76 @@ function fillQueue(everything = false) {
 
 function drawCards() {
   const { mode, group, queue } = state.cards;
+  const { pile, other, done, then } = MODES[mode];
   const items = itemsIn(mode, group);
-  const known = items.filter(isKnown).length;
+  for (const name of Object.keys(PILES)) {
+    el("pile-" + name).setAttribute("aria-pressed", String(name === pile));
+    el("wall-" + name).hidden = name !== pile;
+  }
+  el("card-mode").replaceChildren(...Object.entries(MODES).filter(([, way]) => way.pile === pile).map(([value, way]) => make("option", { value }, way.name)));
   el("card-mode").value = mode;
+  el("card-group").replaceChildren(...[["all", PILES[pile].all], ...PILES[pile].groups].map(([value, name]) =>
+    make("option", { value, disabled: !itemsIn(mode, value).length }, name)));
   el("card-group").value = group;
-  for (const option of el("card-group").options) option.disabled = option.value !== "all" && !itemsIn(mode, option.value).length;
-  el("card-count").textContent = `You know ${known} of ${items.length}`;
+  el("card-count").textContent = `You know ${items.filter(isKnown).length} of ${items.length}`;
   el("deck").hidden = !queue.length;
   el("deck-done").hidden = Boolean(queue.length);
   if (queue.length) return drawCard();
-  const other = mode === "org" ? "case" : "org";
-  el("done-title").textContent = mode === "org" ? "You know these organisations" : "You know where to go";
-  el("done-text").textContent = mode === "org"
-    ? "Now turn it around: you see a situation and you name the organisation. The exam asks it that way too."
-    : "You can go through them once more, or look at the organisations.";
-  el("done-other").textContent = mode === "org" ? "Situation first" : "Name first";
+  el("done-title").textContent = done;
+  el("done-text").textContent = then;
+  el("done-other").textContent = MODES[other].name;
   el("done-other").hidden = !itemsIn(other, group).length;
 }
 
-function drawCard() {
-  const [id, number] = state.cards.queue[0].split("-");
+// Long words get smaller letters, so that they fit on the sign
+function bigName(text) {
+  const longest = Math.max(...text.split(/[\s\u00AD]|(?<=-)/).map(part => part.length));
+  const name = make("span", { className: "name", lang: "nl" }, text);
+  name.style.fontSize = `${Math.min(46, Math.floor(440 / longest))}px`;
+  return name;
+}
+const remember = tip => (tip ? [make("p", {}, make("b", {}, "Remember: "), tip)] : []);
+
+// Both give the front and the back of a card
+function wordCard(item) {
+  const word = wordById.get(item.slice(2));
+  const nl = withoutHyphens(word.nl);
+  const example = [make("p", { className: "example", lang: "nl" }, ...rich(word.example)), make("p", { className: "quiet" }, word.translation), ...remember(word.tip)];
+  return item.startsWith("w-")
+    ? [[bigName(word.nl)], [make("p", { className: "quiet asked", lang: "nl" }, nl), make("h3", {}, word.en), ...example]]
+    : [[make("span", { className: "full", lang: "nl" }, "Wat is dit in het Nederlands?"), make("span", { className: "case" }, word.en)],
+       [make("h3", { lang: "nl" }, nl), make("p", { className: "quiet" }, word.en), ...example]];
+}
+
+function orgCard(item) {
+  const [id, number] = item.split("-");
   const card = cardById.get(id);
   const situation = number === undefined ? null : card.when[number];
-  const plainName = card.name.replaceAll("\u00AD", "");
-  // Long words get smaller letters, so that they fit on the sign
-  const longest = Math.max(...card.name.split(/[\s\u00AD]|(?<=-)/).map(part => part.length));
-  const name = make("span", { className: "name", lang: "nl" }, card.name);
-  name.style.fontSize = `${Math.min(46, Math.floor(440 / longest))}px`;
-
-  el("card-front").replaceChildren(...(situation
+  const front = situation
     ? [make("span", { className: "full", lang: "nl" }, "Waar ga je naartoe?"), make("span", { className: "case", lang: "nl" }, situation[0])]
-    : [name, ...(card.full ? [make("span", { className: "full", lang: "nl" }, card.full)] : [])]));
+    : [bigName(card.name), ...(card.full ? [make("span", { className: "full", lang: "nl" }, card.full)] : [])];
 
   const back = [];
   if (situation) back.push(make("p", { className: "quiet" }, situation[1]));
-  back.push(make("h3", { lang: "nl" }, plainName), make("p", { className: "quiet" }, card.means), make("p", {}, ...rich(card.does)));
+  back.push(make("h3", { lang: "nl" }, withoutHyphens(card.name)), make("p", { className: "quiet" }, card.means), make("p", {}, ...rich(card.does)));
   if (!situation && card.when.length) {
     back.push(make("p", { className: "when" }, "Go there when"),
       make("ul", {}, ...card.when.map(([nl, en]) => make("li", {}, make("span", { lang: "nl" }, nl), make("span", { className: "en" }, en)))));
   }
-  if (card.tip) back.push(make("p", {}, make("b", {}, "Remember: "), card.tip));
+  back.push(...remember(card.tip));
   if (card.phone || card.site) {
     back.push(make("p", { className: "reach" },
       ...(card.phone ? [make("a", { href: "tel:" + card.phone.replaceAll("-", "") }, card.phone)] : []),
       ...(card.site ? [make("a", { href: "https://www." + card.site }, card.site)] : [])));
   }
-  el("card-back").replaceChildren(...back);
+  return [front, back];
+}
 
+function drawCard() {
+  const item = state.cards.queue[0];
+  const [front, back] = /^[we]-/.test(item) ? wordCard(item) : orgCard(item);
+  el("card-front").replaceChildren(...front);
+  el("card-back").replaceChildren(...back);
   // A new card must not turn around in view, or you would see its answer
   el("card").classList.add("still");
   drawFlip();
@@ -2766,23 +3442,34 @@ function judge(known) {
 }
 
 function drawWall() {
-  for (const card of CARDS) {
-    el("mini-" + card.id).classList.toggle("known", isKnown(card.id));
-    el("mini-" + card.id).setAttribute("aria-label", card.name.replaceAll("\u00AD", "") + (isKnown(card.id) ? ", known" : ""));
+  for (const [, item, name] of Object.values(PILES).flatMap(pile => pile.signs)) {
+    el("mini-" + item).classList.toggle("known", isKnown(item));
+    el("mini-" + item).setAttribute("aria-label", withoutHyphens(name) + (isKnown(item) ? ", known" : ""));
   }
 }
 
-function showCard(id) {
+function showCard(item) {
   cardsTouched = true;
   const cards = state.cards;
-  cards.mode = "org";
+  const isWord = item.startsWith("w-");
+  cards.mode = isWord ? "nl" : "org";
   cards.group = "all";
-  cards.queue = [id, ...itemsIn("org", "all").filter(item => item !== id && !isKnown(item))];
+  const others = itemsIn(cards.mode, "all").filter(other => other !== item && !isKnown(other));
+  cards.queue = [item, ...(isWord ? shuffle(others) : others)];
   cards.flipped = false;
   keepState();
   drawCards();
   bringIntoView(el("card"), "center");
   el("card-front").focus({ preventScroll: true });
+}
+
+function choosePile(pile) {
+  if (pile === MODES[state.cards.mode].pile) return;
+  cardsTouched = true;
+  state.cards.mode = pile === "word" ? "nl" : "org";
+  state.cards.group = "all";
+  fillQueue();
+  drawCards();
 }
 
 // ---------------------------------------------------------------- putting it on the page
@@ -2806,14 +3493,18 @@ function show(view) {
 const drawTrainQuestion = questionBlock("train", answer);
 const drawTestQuestion = questionBlock("test", choose);
 
-for (const { id, name } of themeRows) {
+const inSelect = { themes: make("optgroup", { label: "Themes" }), sets: make("optgroup", { label: "Extra practice" }) };
+for (const row of themeRows) {
+  const { id, name } = row;
   const button = make("button", { type: "button", id: "theme-" + id, className: "theme" },
     make("span", { className: "name" }, name), make("span", { className: "count", id: "count-" + id }));
   if (id !== "wrong") button.append(make("span", { className: "bar" }, make("span", { id: "bar-" + id })));
   button.addEventListener("click", () => chooseTheme(id));
-  el("theme-list").append(make("li", {}, button));
-  el("theme-select").append(make("option", { value: id, id: "pick-" + id }));
+  el(SETS.includes(row) ? "set-list" : "theme-list").append(make("li", {}, button));
+  const place = SETS.includes(row) ? inSelect.sets : THEMES.includes(row) ? inSelect.themes : el("theme-select");
+  place.append(make("option", { value: id, id: "pick-" + id }));
 }
+el("theme-select").append(inSelect.themes, inSelect.sets);
 
 const numberButtons = Array.from({ length: 40 }, (_, i) => {
   const button = make("button", { type: "button", id: "number-" + (i + 1) }, String(i + 1));
@@ -2822,14 +3513,14 @@ const numberButtons = Array.from({ length: 40 }, (_, i) => {
   return button;
 });
 
-el("card-group").append(make("option", { value: "all" }, "All cards"));
-for (const [id, name] of GROUPS) {
-  el("card-group").append(make("option", { value: id }, name));
-  el("wall").append(make("h3", {}, name), make("ul", {}, ...CARDS.filter(card => card.group === id).map(card => {
-    const button = make("button", { type: "button", id: "mini-" + card.id, className: "mini", lang: "nl" }, icon("check"), card.name);
-    button.addEventListener("click", () => showCard(card.id));
-    return make("li", {}, button);
-  })));
+for (const [pile, { groups, signs }] of Object.entries(PILES)) {
+  for (const [id, name] of groups) {
+    el("wall-" + pile).append(make("h3", {}, name), make("ul", {}, ...signs.filter(([group]) => group === id).map(([, item, text]) => {
+      const button = make("button", { type: "button", id: "mini-" + item, className: "mini", lang: "nl" }, icon("check"), text);
+      button.addEventListener("click", () => showCard(item));
+      return make("li", {}, button);
+    })));
+  }
 }
 
 const press = (id, action) => el(id).addEventListener("click", action);
@@ -2849,12 +3540,13 @@ press("ask-no", () => el("ask").close());
 press("ask-yes", finishTest);
 press("result-mistakes", () => { chooseTheme("wrong"); show("train"); });
 press("result-new", () => { state.test = null; keepState(); drawTest(); scrollTo(0, 0); });
+for (const pile of Object.keys(PILES)) press("pile-" + pile, () => choosePile(pile));
 press("card-front", flip);
 press("card-flip", flip);
 press("card-back", event => { if (!event.target.closest("a") && !String(getSelection())) flip(); });
 press("card-again", () => judge(false));
 press("card-know", () => judge(true));
-press("done-other", () => { state.cards.mode = state.cards.mode === "org" ? "case" : "org"; fillQueue(); drawCards(); });
+press("done-other", () => { state.cards.mode = MODES[state.cards.mode].other; fillQueue(); drawCards(); });
 press("done-repeat", () => { fillQueue(true); drawCards(); });
 el("card-mode").addEventListener("change", event => {
   state.cards.mode = event.target.value;

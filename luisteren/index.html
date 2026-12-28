@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Luisteren practice</title>
+<meta name="claude:search" content="Study app for the Dutch inburgering listening exam (Luisteren) at level A2. Play short Dutch conversations, voicemails and announcements, and answer questions with three options. Has two mock tests of 25 questions with a 45-minute clock, warm-up fragments, a drill for times, prices and dates, and a list of signal words. Blue and white, companion to KNM practice.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #15171a);
+  --ink: light-dark(#14181c, #f0f1f2);
+  --muted: light-dark(#57616a, #aab2b9);
+  --soft: light-dark(#f2f2f0, #22262a);
+  --line: light-dark(#d5d7d9, #3a3f45);
+  --edge: light-dark(#838d95, #767f88);
+  --sign: light-dark(#00589f, #1a6bb8);
+  --blue: light-dark(#00589f, #8ac0f3);
+  --red: light-dark(#c0261c, #ff9488);
+  --red-soft: light-dark(#fdecea, #3b1d1a);
+  --flag: light-dark(#e06000, #ff9433);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Overpass, "Segoe UI", system-ui, sans-serif; overflow-x: clip; overflow-wrap: break-word; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h2 { font-size: 24px; line-height: 1.25; }
+h3 { font-size: 18px; line-height: 1.35; }
+a { color: var(--blue); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--flag); outline-offset: 2px; }
+.quiet { color: var(--muted); font-size: 15px; }
+
+.top { background: var(--sign); color: #fff; }
+.top > div { max-width: 800px; margin: 0 auto; padding: 12px 16px 0; }
+.top :focus-visible { outline-color: #fff; outline-offset: -4px; }
+claude-header { display: flex; align-items: center; min-height: 44px; --claude-color: #fff; --claude-background: transparent; }
+h1 { margin-right: auto; font-size: 30px; line-height: 1.1; font-weight: 800; }
+.tabs { display: flex; gap: 2px; margin-top: 8px; }
+.tabs button { flex: 1 1 auto; min-height: 48px; padding: 0 8px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: #fff; font-weight: 700; }
+.tabs button[aria-current] { background: var(--bg); color: var(--ink); }
+main, footer { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+main { min-height: 60vh; }
+main > section { display: grid; gap: 20px; }
+
+.main, .plain { min-height: 48px; padding: 8px 18px; border-radius: 10px; font-weight: 700; line-height: 1.2; }
+.main { border: 2px solid var(--sign); background: var(--sign); color: #fff; }
+.plain { border: 2px solid var(--edge); background: var(--bg); }
+.plain:hover, .option:hover { border-color: var(--blue); }
+.plain[aria-pressed="true"] { border-color: var(--sign); background: var(--sign); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.push { margin-left: auto; }
+
+/* The player */
+.player { padding: 18px 16px; border-radius: 16px; background: var(--sign); color: #fff; display: grid; gap: 14px; }
+.player :focus-visible { outline-color: #fff; }
+.player h2 { font-size: 21px; }
+.who { display: flex; flex-wrap: wrap; gap: 8px; }
+.who span { padding: 5px 14px; border-radius: 20px; border: 2px solid rgb(255 255 255 / .55); font-weight: 600; }
+.who span.on { background: #fff; color: #00589f; border-color: #fff; }
+.track { height: 8px; border-radius: 4px; background: rgb(255 255 255 / .35); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: #fff; }
+.player button { min-height: 48px; padding: 8px 16px; border-radius: 10px; border: 2px solid #fff; background: transparent; color: #fff; font-weight: 700; }
+.player button.play { background: #fff; color: #00589f; min-width: 118px; }
+.sound { padding: 12px 14px; border-radius: 10px; background: var(--soft); }
+.sound.bad { background: var(--red-soft); }
+
+.q { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.option { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 54px; padding: 8px 10px; border: 2px solid var(--edge); border-radius: 10px; background: var(--bg); text-align: left; line-height: 1.35; }
+.option b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px; background: var(--soft); }
+.option.picked { border-color: var(--sign); box-shadow: inset 0 0 0 1px var(--sign); }
+.option.picked b { background: var(--sign); color: #fff; }
+.option.right { border-color: var(--sign); background: var(--sign); color: #fff; }
+.option.right b { background: #fff; color: #00589f; }
+.option.wrong { border-color: var(--red); background: var(--red-soft); }
+.option.rest { border-color: var(--line); color: var(--muted); }
+.yes { color: var(--blue); font-weight: 800; }
+.no { color: var(--red); font-weight: 800; }
+details { border-radius: 10px; background: var(--soft); }
+summary { min-height: 48px; padding: 12px 14px; font-weight: 700; cursor: pointer; }
+details p { padding: 0 14px 10px; }
+
+.list { display: grid; gap: 8px; }
+.menu { display: grid; gap: 8px; }
+.menu button { display: flex; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; font-weight: 600; align-items: center; }
+.menu button:hover { border-color: var(--blue); }
+.menu button span { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 15px; white-space: nowrap; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.numbers button { min-height: 44px; padding: 0; border: 2px solid var(--edge); border-radius: 8px; background: var(--bg); font-weight: 600; }
+.numbers .done { background: var(--sign); border-color: var(--sign); color: #fff; }
+.numbers .here { outline: 3px solid var(--ink); outline-offset: 1px; }
+.clock { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+.score { font-size: 52px; line-height: 1; font-weight: 800; }
+.words { display: grid; gap: 0; }
+.words button { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; width: 100%; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; line-height: 1.35; }
+.words button:hover { background: var(--soft); }
+.words b { color: var(--blue); }
+.tips li { padding-left: 20px; position: relative; margin-top: 8px; }
+.tips li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+@media (max-width: 400px) { .tabs button { font-size: 16px; padding: 0 5px; } .player button { padding-inline: 12px; } }
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <claude-header><h1>Luisteren practice</h1></claude-header>
+  <nav class="tabs" aria-label="Parts of the app">
+    <button type="button" id="tab-train">Warm up</button>
+    <button type="button" id="tab-numbers">Numbers</button>
+    <button type="button" id="tab-test">Test</button>
+    <button type="button" id="tab-words">Tips</button>
+  </nav>
+</div></header>
+<main>
+  <div class="sound" id="sound" style="margin-bottom:20px">
+    <p id="sound-text" role="status">Looking for a Dutch voice…</p>
+    <div class="row" id="sound-row" style="margin-top:8px">
+      <button type="button" class="plain" id="sound-try">Try the sound</button>
+      <button type="button" class="plain" id="sound-slow" aria-pressed="false">Slower</button>
+      <button type="button" class="plain" id="sound-swap">Other voice</button>
+    </div>
+  </div>
+  <section id="view"></section>
+</main>
+<footer>
+  <p class="quiet">These are practice questions, not real exam questions, and this isn’t an app from DUO. A computer voice reads the fragments. The real exam also has short films. Your progress is saved in this browser.</p>
+</footer>
+
+<script>
+{
+// FRAGMENTS. set: 0 = warm-up, 1 and 2 = the two tests (25 questions each).
+// lines: [speaker, text]. In every question the first answer is right, unless ok says otherwise.
+// The page mixes the order, except when ok is given (answers that belong in order, such as times).
+const FRAGMENTS = [
+  // ---- warm-up
+  { id: "a1", set: 0, title: "Bellen met de tandarts", who: ["Assistente", "Meneer Bakker"], lines: [
+    [0, "Tandartspraktijk De Linde, goedemorgen."],
+    [1, "Goedemorgen, met Bakker. Ik heb morgen om tien uur een afspraak, maar ik moet werken. Kan het op een andere dag?"],
+    [0, "Even kijken. Donderdag om half drie, kan dat?"],
+    [1, "Nee, donderdag kan ik niet. Kan het ook op vrijdag?"],
+    [0, "Ja, vrijdag om kwart over negen."],
+    [1, "Dat is prima. Dank u wel."]],
+    q: [
+      { nl: "Waarom belt meneer Bakker?", en: "Why does Mr Bakker call?", a: ["Hij wil een afspraak veranderen", "Hij heeft veel pijn", "Hij wil een nieuwe tandarts"], why: "He has to work: “Kan het op een andere dag?” means “Can it be on another day?”" },
+      { nl: "Wanneer gaat meneer Bakker naar de tandarts?", en: "When does Mr Bakker go to the dentist?", a: ["Morgen", "Donderdag", "Vrijdag"], ok: 2, why: "Thursday was only an offer. He says “donderdag kan ik niet” and then agrees to Friday, 9:15." }] },
+  { id: "a2", set: 0, title: "Op het station", who: ["Omroeper"], lines: [
+    [0, "Dames en heren, let op."],
+    [0, "De trein naar Utrecht van tien over half negen vertrekt vandaag niet van spoor vier, maar van spoor zeven."],
+    [0, "De trein heeft ook tien minuten vertraging."]],
+    q: [
+      { nl: "Van welk spoor vertrekt de trein?", en: "Which platform does the train leave from?", a: ["Spoor 4", "Spoor 7", "Spoor 10"], ok: 1, why: "“Niet van spoor vier, maar van spoor zeven.” After “niet … maar” comes the real answer." },
+      { nl: "Hoe laat vertrekt de trein nu?", en: "What time does the train leave now?", a: ["Om 8:40 uur", "Om 8:50 uur", "Om 9:40 uur"], ok: 1, why: "“Tien over half negen” is 8:40. Add ten minutes of delay (vertraging): 8:50." }] },
+  { id: "a3", set: 0, title: "In de winkel", who: ["Klant", "Verkoper"], lines: [
+    [0, "Dag, hoeveel kost deze jas?"],
+    [1, "Deze jas kostte tachtig euro. Maar hij is nu in de aanbieding. U betaalt zestig euro."],
+    [0, "Mooi. Heeft u hem ook in het blauw?"],
+    [1, "Nee, helaas. Blauw is uitverkocht. Ik heb alleen nog zwart en groen."],
+    [0, "Dan neem ik de zwarte."]],
+    q: [
+      { nl: "Hoeveel betaalt de klant voor de jas?", en: "How much does the customer pay for the coat?", a: ["60 euro", "70 euro", "80 euro"], ok: 0, why: "“Kostte” is the past: it was 80 euros. “In de aanbieding” means on offer, so it is 60 now." },
+      { nl: "Welke kleur koopt de klant?", en: "Which colour does the customer buy?", a: ["Zwart", "Blauw", "Groen"], why: "Blue is “uitverkocht” (sold out). The customer says “Dan neem ik de zwarte.”" }] },
+  { id: "a4", set: 0, title: "Voicemail van school", who: ["Juf Marieke"], lines: [
+    [0, "Goedemiddag, u spreekt met juf Marieke van basisschool De Boom."],
+    [0, "Uw zoon Adam is gevallen op het plein. Het gaat goed met hem, maar hij heeft hoofdpijn en hij wil naar huis."],
+    [0, "Kunt u hem komen ophalen? U hoeft niet terug te bellen."]],
+    q: [
+      { nl: "Wat is er met Adam gebeurd?", en: "What happened to Adam?", a: ["Hij is gevallen", "Hij heeft gevochten", "Hij is te laat gekomen"], why: "“Adam is gevallen op het plein”: he fell in the playground." },
+      { nl: "Wat moet de ouder doen?", en: "What must the parent do?", a: ["Adam ophalen van school", "De school terugbellen", "De huisarts bellen"], why: "“Kunt u hem komen ophalen?” You don’t have to call back: “U hoeft niet terug te bellen.”" }] },
+  { id: "a5", set: 0, title: "Twee collega’s", who: ["Samira", "Kees"], lines: [
+    [0, "Kees, kun jij zaterdag voor mij werken? Mijn zus gaat trouwen."],
+    [1, "Zaterdag? Dan heb ik voetbal. Maar dat is pas om vier uur. Ik kan wel in de ochtend."],
+    [0, "Fijn! Dan vraag ik Linda voor de middag."]],
+    q: [
+      { nl: "Waarom kan Samira zaterdag niet werken?", en: "Why can’t Samira work on Saturday?", a: ["Ze heeft een bruiloft", "Ze heeft voetbal", "Ze is ziek"], why: "“Mijn zus gaat trouwen”: her sister is getting married. A wedding is a “bruiloft”. Football is for Kees." },
+      { nl: "Wanneer werkt Kees voor Samira?", en: "When does Kees work for Samira?", a: ["Zaterdagochtend", "Zaterdagmiddag", "De hele zaterdag"], why: "“Ik kan wel in de ochtend.” She asks Linda for the afternoon." }] },
+  { id: "a6", set: 0, title: "Het weer", who: ["Weerman"], lines: [
+    [0, "Het weer voor morgen. De dag begint met regen en veel wind."],
+    [0, "In de middag wordt het droog en later komt de zon. Het wordt veertien graden."],
+    [0, "Overmorgen is het de hele dag mooi weer."]],
+    q: [
+      { nl: "Hoe is het weer morgenochtend?", en: "What is the weather like tomorrow morning?", a: ["Het regent", "De zon schijnt", "Het is droog"], why: "“De dag begint met regen.” It is dry only in the afternoon." },
+      { nl: "Hoe warm wordt het morgen?", en: "How warm will it be tomorrow?", a: ["4 graden", "14 graden", "40 graden"], ok: 1, why: "“Veertien” is 14. “Veertig” is 40. Listen to the end: -tien or -tig." }] },
+
+  // ---- test 1
+  { id: "b1", set: 1, title: "Bellen met de huisarts", who: ["Assistente", "Mevrouw Yilmaz"], lines: [
+    [0, "Huisartsenpraktijk Zuid, met Sandra."],
+    [1, "Dag, met mevrouw Yilmaz. Mijn dochter heeft al drie dagen koorts. Mag ik vandaag langskomen?"],
+    [0, "Heeft ze ook pijn?"],
+    [1, "Ja, ze heeft pijn in haar oor."],
+    [0, "Om elf uur is er geen plaats meer. Kunt u om tien voor half vier komen?"],
+    [1, "Ja, dat is goed."],
+    [0, "Neem de pas van de zorgverzekering mee. U bent namelijk nieuw bij ons."]],
+    q: [
+      { nl: "Hoe lang is de dochter ziek?", en: "How long has the daughter been ill?", a: ["Eén dag", "Drie dagen", "Een week"], ok: 1, why: "“Al drie dagen koorts”: a fever for three days already." },
+      { nl: "Hoe laat is de afspraak?", en: "What time is the appointment?", a: ["Om 11:00 uur", "Om 15:20 uur", "Om 15:40 uur"], ok: 1, why: "“Tien voor half vier” is ten minutes before 3:30, so 15:20. There was no room at eleven." },
+      { nl: "Wat moet mevrouw Yilmaz meenemen?", en: "What must Mrs Yilmaz bring?", a: ["De pas van de verzekering", "Het paspoort van haar dochter", "De medicijnen"], why: "“Neem de pas van de zorgverzekering mee.”" }] },
+  { id: "b2", set: 1, title: "Omroep in de supermarkt", who: ["Omroeper"], lines: [
+    [0, "Beste klanten, het is bijna acht uur."],
+    [0, "Normaal is deze winkel open tot tien uur, maar vandaag sluiten wij om half negen. Morgen is het namelijk een feestdag."],
+    [0, "Morgen zijn wij de hele dag gesloten."],
+    [0, "Al het brood is nu voor de halve prijs. Fijne avond!"]],
+    q: [
+      { nl: "Hoe laat sluit de winkel vandaag?", en: "What time does the shop close today?", a: ["Om 20:00 uur", "Om 20:30 uur", "Om 22:00 uur"], ok: 1, why: "It is almost 8 now. “Normaal” until 10, “maar vandaag” half negen: 20:30." },
+      { nl: "Wat is nu goedkoper?", en: "What is cheaper now?", a: ["Het brood", "Het fruit", "Alle producten"], why: "“Al het brood is nu voor de halve prijs”: all bread is half price." }] },
+  { id: "b3", set: 1, title: "De buren", who: ["Buurvrouw Els", "Ahmed"], lines: [
+    [0, "Hoi Ahmed, mag ik je iets vragen? Wij gaan volgende week op vakantie."],
+    [1, "Wat leuk! Waar gaan jullie naartoe?"],
+    [0, "We wilden eerst naar Spanje, maar dat was te duur. Nu gaan we naar Duitsland."],
+    [1, "Ook mooi. Moet ik de kat eten geven?"],
+    [0, "Nee, de kat gaat naar mijn moeder. Maar wil jij de planten water geven?"],
+    [1, "Natuurlijk. Geef de sleutel maar."],
+    [0, "Die breng ik zondag. Dank je wel!"]],
+    q: [
+      { nl: "Waar gaat Els naartoe?", en: "Where is Els going?", a: ["Naar Duitsland", "Naar Spanje", "Naar haar moeder"], why: "“We wilden eerst naar Spanje, maar …” That plan changed. “Nu gaan we naar Duitsland.”" },
+      { nl: "Wat gaat Ahmed doen?", en: "What is Ahmed going to do?", a: ["De planten water geven", "De kat eten geven", "De post ophalen"], why: "The cat goes to her mother. “Wil jij de planten water geven?”" },
+      { nl: "Wat doet Els op zondag?", en: "What does Els do on Sunday?", a: ["Ze brengt de sleutel", "Ze gaat op vakantie", "Ze brengt de kat weg"], why: "“Die breng ik zondag.” “Die” is the key (de sleutel)." }] },
+  { id: "b4", set: 1, title: "Voicemail van de garage", who: ["Monteur"], lines: [
+    [0, "Goedemiddag, met garage Van Dam. Een bericht over uw auto."],
+    [0, "De remmen zijn nu gemaakt. Maar we zagen ook dat een band heel slecht is. Daar mag u zo niet mee rijden."],
+    [0, "Een nieuwe band kost vijfentachtig euro. Mogen wij dat doen?"],
+    [0, "Bel ons alstublieft vandaag voor vijf uur."]],
+    q: [
+      { nl: "Wat is er nog kapot aan de auto?", en: "What is still broken on the car?", a: ["Een band", "De remmen", "Een lamp"], why: "The brakes (remmen) are already fixed: “nu gemaakt”. The tyre (band) is bad." },
+      { nl: "Wat moet de klant doen?", en: "What must the customer do?", a: ["De garage bellen", "De auto ophalen", "Het geld betalen"], why: "“Bel ons alstublieft vandaag voor vijf uur.” The garage asks for permission first." }] },
+  { id: "b5", set: 1, title: "Een sollicitatiegesprek", who: ["Manager", "Daniel"], lines: [
+    [0, "Welkom Daniel. Je wilt graag in ons restaurant werken. Heb je ervaring?"],
+    [1, "Ja, ik heb twee jaar als kok gewerkt in mijn eigen land. In Nederland heb ik schoongemaakt."],
+    [0, "Wij zoeken nu iemand voor de bediening. Je brengt eten en je praat met de gasten."],
+    [1, "Dat lijkt me leuk. Dan leer ik ook sneller Nederlands."],
+    [0, "Kun je in het weekend werken?"],
+    [1, "Op zaterdag wel. Op zondag niet, want dan zorg ik voor mijn kinderen."],
+    [0, "Dat is geen probleem. Kom vrijdag maar een dag proberen."]],
+    q: [
+      { nl: "Welk werk gaat Daniel misschien doen?", en: "What work may Daniel do?", a: ["Eten naar de gasten brengen", "Eten koken", "Het restaurant schoonmaken"], why: "“Bediening” is waiting tables. Cooking and cleaning were his earlier jobs." },
+      { nl: "Op welke dag kan Daniel niet werken?", en: "On which day can Daniel not work?", a: ["Op vrijdag", "Op zaterdag", "Op zondag"], ok: 2, why: "“Op zondag niet, want dan zorg ik voor mijn kinderen.”" },
+      { nl: "Wat gebeurt er vrijdag?", en: "What happens on Friday?", a: ["Daniel werkt een dag op proef", "Daniel krijgt een brief", "Daniel heeft weer een gesprek"], why: "“Kom vrijdag maar een dag proberen”: come and try for a day." }] },
+  { id: "b6", set: 1, title: "Bij de gemeente", who: ["Medewerker", "Mevrouw Silva"], lines: [
+    [0, "Goedemorgen, wat kan ik voor u doen?"],
+    [1, "Ik ben verhuisd en ik wil mijn nieuwe adres doorgeven."],
+    [0, "Dat kan ook op internet, met uw DigiD."],
+    [1, "Dat heb ik geprobeerd, maar het lukte niet. De website deed het niet."],
+    [0, "Dan doen we het hier. Heeft u uw paspoort en het huurcontract bij u?"],
+    [1, "Mijn paspoort wel. Het huurcontract ligt nog thuis."],
+    [0, "Dat heb ik wel nodig. Kunt u vanmiddag terugkomen? We zijn open tot vier uur."]],
+    q: [
+      { nl: "Waarom is mevrouw Silva bij de gemeente?", en: "Why is Mrs Silva at the municipality?", a: ["Ze heeft een nieuw adres", "Ze wil een nieuw paspoort", "Ze zoekt een huis"], why: "“Ik ben verhuisd”: I have moved." },
+      { nl: "Wat is mevrouw Silva vergeten?", en: "What has Mrs Silva forgotten?", a: ["Haar huurcontract", "Haar paspoort", "Haar DigiD"], why: "“Het huurcontract ligt nog thuis”: the rental contract is still at home." }] },
+  { id: "b7", set: 1, title: "Een les kiezen", who: ["Medewerkster", "Tomas"], lines: [
+    [0, "Sportcentrum De Kuil, zeg het maar."],
+    [1, "Hoi, ik wil graag leren zwemmen. Hebben jullie les voor volwassenen?"],
+    [0, "Ja, op dinsdag om zeven uur ’s avonds en op zaterdag om negen uur ’s ochtends."],
+    [1, "’s Avonds heb ik Nederlandse les. Dan wordt het zaterdag."],
+    [0, "Prima. Tien lessen kosten honderdtwintig euro. De eerste les is gratis, dan kun je kijken of je het leuk vindt."],
+    [1, "Goed idee. Moet ik zelf een handdoek meenemen?"],
+    [0, "Ja, een handdoek en zwemkleding."]],
+    q: [
+      { nl: "Wanneer gaat Tomas zwemmen?", en: "When does Tomas go swimming?", a: ["Zaterdag om 9:00 uur", "Dinsdag om 19:00 uur", "Zaterdag om 19:00 uur"], why: "In the evening he has Dutch class. “Dan wordt het zaterdag”, at nine in the morning." },
+      { nl: "Hoeveel kost de eerste les?", en: "How much does the first lesson cost?", a: ["Niets", "12 euro", "120 euro"], ok: 0, why: "“De eerste les is gratis”: free. 120 euros is for ten lessons." },
+      { nl: "Wat moet Tomas meenemen?", en: "What must Tomas bring?", a: ["Een handdoek", "Zijn paspoort", "Een foto"], why: "“Ja, een handdoek en zwemkleding”: a towel and swimwear." }] },
+  { id: "b8", set: 1, title: "Nieuws op de radio", who: ["Nieuwslezer"], lines: [
+    [0, "Dan het verkeer. Op de A2 bij Eindhoven is een ongeluk gebeurd met twee vrachtwagens."],
+    [0, "Er is niemand gewond, maar de weg is dicht tot vanavond."],
+    [0, "Moet u naar Eindhoven? Neem dan de trein. De treinen rijden normaal."]],
+    q: [
+      { nl: "Waarom is de weg dicht?", en: "Why is the road closed?", a: ["Er is een ongeluk gebeurd", "Er wordt aan de weg gewerkt", "Er ligt sneeuw"], why: "“Een ongeluk met twee vrachtwagens”: an accident with two lorries." },
+      { nl: "Welk advies krijgen de luisteraars?", en: "What advice do the listeners get?", a: ["Ga met de trein", "Rijd langzaam", "Blijf thuis"], why: "“Neem dan de trein.”" }] },
+  { id: "b9", set: 1, title: "Een feestje", who: ["Lotte", "Bram"], lines: [
+    [0, "Bram, je komt toch ook naar het feest van oma? Ze wordt tachtig."],
+    [1, "Ja, natuurlijk. Zaterdag toch?"],
+    [0, "Nee, het is op zondag. Zaterdag was het restaurant vol."],
+    [1, "O, goed dat je het zegt. Zullen we samen een cadeau kopen? Bloemen of een boek?"],
+    [0, "Ze krijgt van iedereen bloemen. En lezen gaat niet meer zo goed. Ik dacht aan een mooie foto van de hele familie."],
+    [1, "Dat vindt ze vast prachtig. Ik heb een leuke foto van de zomer. Ik stuur hem vanavond."]],
+    q: [
+      { nl: "Wanneer is het feest?", en: "When is the party?", a: ["Vanavond", "Zaterdag", "Zondag"], ok: 2, why: "“Nee, het is op zondag.” On Saturday the restaurant was full." },
+      { nl: "Welk cadeau krijgt oma van Lotte en Bram?", en: "What present does grandma get from Lotte and Bram?", a: ["Een foto", "Bloemen", "Een boek"], why: "Everyone gives flowers, and reading is hard for her. So: “een mooie foto van de hele familie”." },
+      { nl: "Wat doet Bram vanavond?", en: "What does Bram do tonight?", a: ["Hij stuurt een foto", "Hij belt oma", "Hij belt het restaurant"], why: "“Ik stuur hem vanavond.” “Hem” is the photo." }] },
+  { id: "b10", set: 1, title: "Een kapotte wasmachine", who: ["Klant", "Medewerker"], lines: [
+    [0, "Goedemiddag, ik heb hier een wasmachine gekocht, maar hij doet het niet meer."],
+    [1, "Wat vervelend. Wanneer heeft u hem gekocht?"],
+    [0, "Acht maanden geleden."],
+    [1, "Dan heeft u nog garantie. De reparatie is dus gratis. Heeft u de bon nog?"],
+    [0, "Ja, die heb ik hier."],
+    [1, "Mooi. Dan komt er woensdag iemand bij u thuis, tussen acht en twaalf uur."]],
+    q: [
+      { nl: "Waarom hoeft de klant niet te betalen?", en: "Why doesn’t the customer have to pay?", a: ["De klant heeft garantie", "De machine is niet kapot", "De klant krijgt een nieuwe machine"], why: "“Dan heeft u nog garantie. De reparatie is dus gratis.”" },
+      { nl: "Wat gebeurt er woensdag?", en: "What happens on Wednesday?", a: ["Er komt iemand naar het huis van de klant", "De klant brengt de machine naar de winkel", "De klant krijgt zijn geld terug"], why: "“Dan komt er woensdag iemand bij u thuis.”" }] },
+
+  // ---- test 2
+  { id: "c1", set: 2, title: "Bij de apotheek", who: ["Apotheker", "Meneer Haddad"], lines: [
+    [0, "Meneer Haddad, hier zijn uw tabletten. Heeft u dit medicijn eerder gebruikt?"],
+    [1, "Nee, dit is de eerste keer."],
+    [0, "U neemt twee keer per dag één tablet. ’s Ochtends en ’s avonds, na het eten."],
+    [1, "En hoe lang moet ik ze nemen?"],
+    [0, "Zeven dagen. Ook als u zich al beter voelt, maakt u het doosje leeg."],
+    [1, "Mag ik wel autorijden?"],
+    [0, "Nee, liever niet. U kunt er moe van worden."]],
+    q: [
+      { nl: "Hoeveel tabletten neemt meneer Haddad per dag?", en: "How many tablets does Mr Haddad take a day?", a: ["Eén", "Twee", "Zeven"], ok: 1, why: "Twice a day one tablet makes two. Seven is the number of days." },
+      { nl: "Wanneer moet hij de tabletten nemen?", en: "When must he take the tablets?", a: ["Na het eten", "Voor het eten", "Als hij pijn heeft"], why: "“’s Ochtends en ’s avonds, na het eten.”" },
+      { nl: "Waarom kan hij beter niet autorijden?", en: "Why is it better not to drive?", a: ["Hij kan moe worden", "Hij kan niet goed zien", "Hij mag niet naar buiten"], why: "“U kunt er moe van worden”: it can make you tired." }] },
+  { id: "c2", set: 2, title: "Omroep in de trein", who: ["Conducteur"], lines: [
+    [0, "Beste reizigers, over enkele minuten komen wij aan in Amersfoort."],
+    [0, "Deze trein rijdt vandaag niet verder naar Zwolle, omdat er een boom op het spoor ligt."],
+    [0, "Reizigers naar Zwolle kunnen de bus nemen. De bussen staan achter het station."]],
+    q: [
+      { nl: "Waarom rijdt de trein niet verder?", en: "Why does the train go no further?", a: ["Er ligt een boom op het spoor", "De trein is kapot", "De conducteur is ziek"], why: "“Omdat er een boom op het spoor ligt”: because there is a tree on the track." },
+      { nl: "Hoe kunnen reizigers naar Zwolle?", en: "How can passengers get to Zwolle?", a: ["Met de bus", "Met een andere trein", "Met de taxi"], why: "“Reizigers naar Zwolle kunnen de bus nemen.”" }] },
+  { id: "c3", set: 2, title: "Een huis bekijken", who: ["Verhuurder", "Fatima"], lines: [
+    [0, "Dit is de woonkamer. Er zijn twee slaapkamers en een kleine keuken."],
+    [1, "Mooi, lekker licht. Hoe hoog is de huur?"],
+    [0, "Negenhonderd euro per maand. Daar komt nog honderd euro bij voor gas, water en licht."],
+    [1, "Is er ook een tuin?"],
+    [0, "Nee, maar wel een balkon. En de fietsen kunnen beneden staan."],
+    [1, "Dat is handig. Wanneer is het huis vrij?"],
+    [0, "De mensen gaan er eind maart uit. U kunt er vanaf één april wonen."],
+    [1, "Ik wil het graag, maar ik bespreek het eerst met mijn man."]],
+    q: [
+      { nl: "Hoeveel betaalt Fatima per maand, met gas, water en licht?", en: "How much does Fatima pay a month, with gas, water and electricity?", a: ["900 euro", "1.000 euro", "1.100 euro"], ok: 1, why: "900 rent plus 100: “daar komt nog honderd euro bij”." },
+      { nl: "Wat heeft het huis?", en: "What does the home have?", a: ["Een balkon", "Een tuin", "Drie slaapkamers"], why: "“Nee, maar wel een balkon.” No garden, and two bedrooms." },
+      { nl: "Wat gaat Fatima eerst doen?", en: "What will Fatima do first?", a: ["Met haar man praten", "Het contract tekenen", "De huur betalen"], why: "“Ik bespreek het eerst met mijn man.” “Bespreken” is to talk about something." }] },
+  { id: "c4", set: 2, title: "Voicemail van een vriendin", who: ["Noor"], lines: [
+    [0, "Hoi, met Noor. We gaan vanavond toch naar de film?"],
+    [0, "Die begint om kwart voor acht. Ik wilde eerst samen eten, maar dat lukt niet, want ik moet langer werken."],
+    [0, "Zullen we om half acht voor de bioscoop afspreken? Ik heb de kaartjes al gekocht. Tot straks!"]],
+    q: [
+      { nl: "Hoe laat wil Noor afspreken?", en: "What time does Noor want to meet?", a: ["Om 19:30 uur", "Om 19:45 uur", "Om 20:30 uur"], ok: 0, why: "“Half acht” is 19:30. The film starts at 19:45." },
+      { nl: "Waarom kan Noor niet samen eten?", en: "Why can’t Noor have dinner together?", a: ["Ze moet werken", "Ze heeft al gegeten", "Ze moet kaartjes kopen"], why: "“Want ik moet langer werken.” She already has the tickets." }] },
+  { id: "c5", set: 2, title: "Gesprek op school", who: ["Meester Jan", "Moeder"], lines: [
+    [0, "Fijn dat u er bent. Het gaat goed met Lina. Ze kan heel goed rekenen."],
+    [1, "Dat is fijn om te horen. En de taal?"],
+    [0, "Ze spreekt goed Nederlands, maar lezen vindt ze nog moeilijk."],
+    [1, "Wat kan ik thuis doen?"],
+    [0, "Lees elke dag een kwartier samen. In de bibliotheek zijn boeken voor kinderen gratis."],
+    [1, "Moet ze ook extra les krijgen?"],
+    [0, "Nee, dat is nu niet nodig. We praten er in juni weer over."]],
+    q: [
+      { nl: "Wat vindt Lina moeilijk?", en: "What does Lina find difficult?", a: ["Lezen", "Rekenen", "Nederlands spreken"], why: "“Maar lezen vindt ze nog moeilijk.” The word “maar” brings the answer." },
+      { nl: "Hoe lang moet de moeder elke dag met Lina lezen?", en: "How long should the mother read with Lina every day?", a: ["4 minuten", "15 minuten", "45 minuten"], ok: 1, why: "“Een kwartier” is 15 minutes." },
+      { nl: "Wat gebeurt er in juni?", en: "What happens in June?", a: ["Er is weer een gesprek", "Lina krijgt extra les", "Lina gaat naar een andere school"], why: "“We praten er in juni weer over”: we’ll talk about it again in June." }] },
+  { id: "c6", set: 2, title: "Bericht van de tandarts", who: ["Bandje"], lines: [
+    [0, "U belt met tandartspraktijk Noord. Wij zijn nu gesloten."],
+    [0, "Wilt u een afspraak maken? Bel dan op werkdagen tussen acht en twaalf uur."],
+    [0, "Heeft u nu veel pijn en kunt u niet wachten? Bel dan de tandarts met spoed. Het nummer staat op onze website."]],
+    q: [
+      { nl: "Wanneer kun je een afspraak maken?", en: "When can you make an appointment?", a: ["Op maandagochtend", "Op maandagmiddag", "Op zaterdagochtend"], why: "“Op werkdagen tussen acht en twaalf uur”: Monday to Friday, in the morning." },
+      { nl: "Je hebt nu veel pijn. Wat moet je doen?", en: "You are in a lot of pain now. What must you do?", a: ["Een ander nummer bellen", "Een e-mail sturen", "Morgen terugbellen"], why: "“Bel dan de tandarts met spoed.” That number is on the website." }] },
+  { id: "c7", set: 2, title: "Ziek op het werk", who: ["Rosa", "Chef"], lines: [
+    [0, "Goedemorgen, met Rosa. Ik kan vandaag niet komen. Ik ben ziek."],
+    [1, "Wat vervelend. Wat heb je?"],
+    [0, "Ik heb veel last van mijn rug. Ik kan bijna niet lopen."],
+    [1, "Komt dat door het werk?"],
+    [0, "Nee, ik heb gisteren mijn zus geholpen met verhuizen. De kasten waren te zwaar."],
+    [1, "Aha. Doe maar rustig aan. Bel je me morgen even, om te zeggen hoe het gaat?"],
+    [0, "Ja, dat doe ik."]],
+    q: [
+      { nl: "Waar heeft Rosa pijn?", en: "Where does Rosa have pain?", a: ["In haar rug", "In haar been", "In haar hoofd"], why: "“Veel last van mijn rug”: trouble with my back. She can hardly walk because of it." },
+      { nl: "Hoe komt dat?", en: "How did that happen?", a: ["Ze heeft geholpen met een verhuizing", "Ze is gevallen op het werk", "Ze heeft te veel gesport"], why: "“Ik heb gisteren mijn zus geholpen met verhuizen.”" },
+      { nl: "Wat moet Rosa morgen doen?", en: "What must Rosa do tomorrow?", a: ["Haar chef bellen", "Weer gaan werken", "Naar de dokter gaan"], why: "“Bel je me morgen even?”" }] },
+  { id: "c8", set: 2, title: "Informatie van de buurt", who: ["Stem"], lines: [
+    [0, "Woont u in de wijk Oost? Kom dan zaterdag naar het buurtfeest op het Marktplein."],
+    [0, "Er is muziek en er zijn spelletjes voor kinderen. Meedoen is gratis."],
+    [0, "Neem wel zelf iets te eten mee. Voor koffie en thee zorgen wij."],
+    [0, "Regent het? Dan is het feest in de school."]],
+    q: [
+      { nl: "Wat moeten mensen zelf meenemen?", en: "What must people bring themselves?", a: ["Eten", "Koffie", "Spelletjes"], why: "“Neem wel zelf iets te eten mee.” The organisers bring coffee and tea." },
+      { nl: "Waar is het feest als het regent?", en: "Where is the party if it rains?", a: ["In de school", "Op het Marktplein", "Er is dan geen feest"], why: "“Regent het? Dan is het feest in de school.”" }] },
+  { id: "c9", set: 2, title: "Een pakket", who: ["Bezorger", "Buurman"], lines: [
+    [0, "Goedemiddag, ik heb een pakket voor nummer achttien, maar daar is niemand thuis. Mag ik het aan u geven?"],
+    [1, "Ja hoor, geen probleem. Is het zwaar?"],
+    [0, "Nee, het valt mee. Wilt u hier uw naam schrijven?"],
+    [1, "Ja. Weet mijn buurvrouw dat het pakket hier is?"],
+    [0, "Ik doe een briefje in haar brievenbus."],
+    [1, "Goed. Ik ben vanavond weg, maar morgen ben ik de hele dag thuis."],
+    [0, "Dan schrijf ik dat op het briefje."]],
+    q: [
+      { nl: "Waarom geeft de bezorger het pakket aan de buurman?", en: "Why does the courier give the parcel to the neighbour?", a: ["De buurvrouw is niet thuis", "Het pakket is voor de buurman", "Het pakket is te zwaar"], why: "“Daar is niemand thuis”: nobody is home there." },
+      { nl: "Hoe weet de buurvrouw waar het pakket is?", en: "How does the neighbour know where the parcel is?", a: ["Ze krijgt een briefje", "Ze krijgt een e-mail", "De buurman belt haar"], why: "“Ik doe een briefje in haar brievenbus”: a note in her letterbox." },
+      { nl: "Wanneer kan de buurvrouw het pakket ophalen?", en: "When can she collect the parcel?", a: ["Vanmiddag om vijf uur", "Vanavond", "Morgen"], ok: 2, why: "“Ik ben vanavond weg, maar morgen ben ik de hele dag thuis.”" }] },
+  { id: "c10", set: 2, title: "Interview op straat", who: ["Verslaggever", "Mevrouw De Wit"], lines: [
+    [0, "Mevrouw, hoe gaat u naar uw werk?"],
+    [1, "Vroeger ging ik met de auto. Nu ga ik op de fiets."],
+    [0, "Waarom? Is de auto te duur?"],
+    [1, "Nee, dat is het niet. Ik wil graag meer bewegen. Dat is goed voor mijn gezondheid."],
+    [0, "En als het regent?"],
+    [1, "Dan neem ik de bus. Maar dat doe ik niet vaak."]],
+    q: [
+      { nl: "Hoe gaat mevrouw De Wit meestal naar haar werk?", en: "How does Mrs De Wit usually go to work?", a: ["Met de fiets", "Met de auto", "Met de bus"], why: "“Vroeger” is the past: by car. “Nu ga ik op de fiets.” The bus is only for rain." },
+      { nl: "Waarom doet ze dat?", en: "Why does she do that?", a: ["Het is gezond", "Het is goedkoop", "Het is snel"], why: "“Is de auto te duur?” “Nee.” She wants to move more, for her health (gezondheid)." }] },
+];
+
+const TIPS = [
+  "Read the question and the three answers before you press play.",
+  "Listen to the end. The first time, day or price is often not the answer.",
+  "You can play a fragment again. If you don’t know, choose something and go on.",
+  "Answer every question. An empty question is never right.",
+  "Watch who does what. The question is often about only one of the two people.",
+];
+const WORDS = [
+  ["The answer often comes after these", [
+    ["maar", "but"], ["helaas", "unfortunately: something can’t happen"], ["eigenlijk", "actually"], ["toch", "still, after all; or “right?”"],
+    ["niet om drie uur, maar om vier uur", "not at three, but at four"], ["in plaats van", "instead of"], ["let op", "pay attention"], ["eerst … nu", "first … now: the plan changed"], ["vroeger", "in the past, not now"], ["behalve op zondag", "except on Sunday"]]],
+  ["Times", [
+    ["half acht", "7:30, not 8:30"], ["kwart voor negen", "8:45"], ["kwart over negen", "9:15"], ["tien voor half vier", "3:20"], ["vijf over half zes", "5:35"],
+    ["een kwartier", "15 minutes"], ["anderhalf uur", "an hour and a half"], ["over een uur", "in one hour"], ["overmorgen", "the day after tomorrow"], ["eergisteren", "the day before yesterday"], ["werkdagen", "Monday to Friday"]]],
+  ["Numbers that sound alike", [
+    ["veertien, veertig", "14, 40"], ["vijftien, vijftig", "15, 50"], ["zestien, zestig", "16, 60"], ["vijfendertig, drieënvijftig", "35, 53"], ["zevenentwintig, tweeënzeventig", "27, 72"]]],
+  ["Words you hear in many fragments", [
+    ["de afspraak verzetten", "to move the appointment"], ["afzeggen", "to cancel"], ["ophalen", "to collect"], ["terugbellen", "to call back"], ["meenemen", "to bring along"],
+    ["de vertraging", "the delay"], ["het spoor", "the platform, the track"], ["gesloten", "closed"], ["uitverkocht", "sold out"], ["de aanbieding", "the special offer"], ["gratis", "free of charge"], ["kapot", "broken"], ["het lukt niet", "it doesn’t work out"], ["dat hoeft niet", "that isn’t necessary"]]],
+];
+const DUO = [["Oefenexamen Luisteren 1", "NCJ5"], ["Oefenexamen Luisteren 2", "J845"], ["Oefenexamen Luisteren 3", "5QCB"]];
+const MINUTES = 45;
+
+// ------------------------------------------------ helpers
+const el = id => document.getElementById(id);
+function make(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+const button = (text, className, action, id) => {
+  const b = make("button", { type: "button", className, onclick: action }, text);
+  if (id) b.id = id;
+  return b;
+};
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+
+const QUESTIONS = [];
+for (const f of FRAGMENTS) f.q.forEach((q, i) => {
+  q.id = f.id + "-" + i;
+  q.f = f;
+  const turn = QUESTIONS.length * 7 % 6;   // a fixed mix, the same on every visit
+  q.order = q.ok === undefined ? [[0, 1, 2], [2, 0, 1], [1, 2, 0], [0, 2, 1], [1, 0, 2], [2, 1, 0]][turn] : [0, 1, 2];
+  q.ok ??= 0;
+  QUESTIONS.push(q);
+});
+const inSet = set => FRAGMENTS.filter(f => f.set === set);
+
+// ------------------------------------------------ saved
+let state = { view: "train", open: null, picks: {}, test: null, scores: [], slow: false, voice: "claude" };
+const KEY = "luisteren-a2";
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not allowed here */ } };
+
+// ------------------------------------------------ sound: a Claude voice, or a Dutch voice of the device
+const sound = { tts: null, device: [], looked: false, run: 0, on: null };
+const usesClaude = () => Boolean(sound.tts && (state.voice === "claude" || !sound.device.length));
+const hasSound = () => Boolean(sound.tts || sound.device.length);
+
+function findDevice() {
+  try {
+    sound.device = speechSynthesis.getVoices().filter(v => /^nl/i.test(v.lang))
+      .sort((a, b) => /natural|premium|enhanced|google/i.test(b.name) - /natural|premium|enhanced|google/i.test(a.name) || /NL/.test(b.lang) - /NL/.test(a.lang));
+  } catch { sound.device = []; }
+  drawSound();
+}
+
+function stop() {
+  sound.run += 1;
+  const was = sound.on;
+  sound.on = null;
+  try { speechSynthesis.cancel(); } catch { /* none here */ }
+  if (was && sound.tts) sound.tts.stop().catch(() => {});
+  was?.end?.();
+}
+
+// lines: [speaker, text]. at(i) runs when line i starts, end() when it stops.
+async function speak(lines, { from = 0, at, end } = {}) {
+  stop();
+  const run = sound.run;
+  const rate = state.slow ? 0.75 : 0.95;
+  const now = () => run === sound.run;
+  sound.on = { end };
+  const rest = lines.slice(from);
+  if (usesClaude()) {
+    sound.atLine = line => now() && at?.(from + line);
+    try {
+      at?.(from);
+      await sound.tts.speak(rest.map(([who, text]) => ({ text, voice: who ? "glassy" : "buttery" })), { language: "nl", rate });
+    } catch (error) {
+      if (now() && !/stop|abort|cancel/.test(error?.code)) {
+        if (["not_granted", "unavailable"].includes(error?.code)) sound.tts = null;
+        drawSound(sound.device.length ? "The Claude voice didn’t work. Press “Other voice” and play again." : "The voice didn’t work just now. Try again in a moment.");
+      }
+    }
+  } else if (sound.device.length) {
+    for (let i = 0; i < rest.length && now(); i++) {
+      at?.(from + i);
+      await new Promise(done => {
+        const [who, text] = rest[i];
+        const u = new SpeechSynthesisUtterance(text);
+        const two = sound.device.find(v => v.name !== sound.device[0].name && v.lang === sound.device[0].lang);
+        u.voice = who && two ? two : sound.device[0];
+        u.lang = u.voice.lang;
+        u.rate = rate;
+        u.pitch = who && !two ? 0.75 : 1;
+        u.onend = u.onerror = done;
+        sound.keep = u;   // or the browser may forget it halfway
+        speechSynthesis.speak(u);
+      });
+    }
+  }
+  if (now()) { sound.on = null; end?.(); }
+}
+
+function drawSound(problem) {
+  const ok = hasSound();
+  el("sound").classList.toggle("bad", Boolean(problem) || (sound.looked && !ok));
+  el("sound-text").textContent = problem ?? (ok
+    ? usesClaude() ? "Voice: Claude. Use headphones, like in the exam." : "Voice: the Dutch voice of this device. Use headphones, like in the exam."
+    : sound.looked ? "There is no Dutch voice in this window. Open the page’s link in Microsoft Edge or Chrome, or on your phone." : "Looking for a Dutch voice…");
+  el("sound-row").hidden = !ok;
+  el("sound-swap").hidden = !(sound.tts && sound.device.length);
+  el("sound-slow").setAttribute("aria-pressed", String(state.slow));
+}
+
+async function findClaude() {
+  try {
+    const tts = await window.claude?.use?.("tts");
+    if (tts) {
+      sound.tts = tts;
+      tts.onLine?.(({ line }) => sound.atLine?.(line));
+    }
+  } catch { /* no Claude voice */ }
+  sound.looked = true;
+  drawSound();
+}
+
+// ------------------------------------------------ the player and the questions
+function player(f) {
+  let at = 0, playing = false;
+  const people = f.who.map(name => make("span", {}, name));
+  const bar = make("i");
+  const play = button("Play", "play", () => (playing ? stop() : go(0)));
+  const back = button("Back one sentence", "", () => go(Math.max(0, at - 1)));
+  const go = from => {
+    if (!hasSound()) return drawSound();
+    speak(f.lines, { from,
+      at(i) { at = i; playing = true; draw(); },
+      end() { playing = false; draw(); } });
+  };
+  function draw() {
+    play.textContent = playing ? "Stop" : "Play";
+    people.forEach((p, i) => p.classList.toggle("on", playing && f.lines[at][0] === i));
+    bar.style.width = playing ? `${100 * (at + 1) / f.lines.length}%` : "0";
+  }
+  return make("div", { className: "player" }, make("h2", { lang: "nl" }, f.title), make("div", { className: "who", lang: "nl" }, ...people),
+    make("div", { className: "track" }, bar), make("div", { className: "row" }, play, back));
+}
+
+function optionList(texts, chosen, right, reveal, choose) {
+  return texts.map((text, i) => {
+    const kind = !reveal ? (chosen === i ? "picked" : "") : i === right ? "right" : i === chosen ? "wrong" : "rest";
+    const b = button("", "option " + kind, () => !reveal && choose(i));
+    b.append(make("b", {}, "ABC"[i]), make("span", { lang: "nl" }, text));
+    b.setAttribute("aria-pressed", String(chosen === i));
+    return b;
+  });
+}
+
+function question(q, number, chosen, reveal, choose) {
+  const box = make("article", { className: "q" }, make("h3", { lang: "nl" }, `${number}. ${q.nl}`));
+  if (reveal) box.append(make("p", { className: "quiet" }, q.en));
+  const place = q.order.indexOf(chosen);
+  const right = q.order.indexOf(q.ok);
+  box.append(...optionList(q.order.map(i => q.a[i]), place, right, reveal, i => choose(q.order[i])));
+  if (reveal) box.append(make("p", { className: chosen === q.ok ? "yes" : "no" }, chosen === q.ok ? "Right" : `Not right. The answer is ${"ABC"[right]}.`), make("p", {}, q.why));
+  return box;
+}
+
+const transcript = f => make("details", {}, make("summary", {}, "Read the text"),
+  ...f.lines.map(([who, text]) => make("p", { lang: "nl" }, make("b", {}, f.who[who] + ": "), text)));
+
+// ------------------------------------------------ the four parts
+let clock = 0;
+let drill = null;
+const view = el("view");
+const put = (...nodes) => view.replaceChildren(...nodes);
+
+function drawTrain() {
+  const f = FRAGMENTS.find(x => x.id === state.open);
+  if (!f) {
+    const old = FRAGMENTS.filter(x => x.set && x.q.some(q => q.id in state.picks && state.picks[q.id] !== q.ok));
+    const row = x => {
+      const right = x.q.filter(q => state.picks[q.id] === q.ok).length;
+      const seen = x.q.some(q => q.id in state.picks);
+      const b = button("", "", () => { for (const q of x.q) delete state.picks[q.id]; state.open = x.id; draw(true); });
+      b.append(make("b", { lang: "nl" }, x.title), make("span", {}, seen ? `${right} of ${x.q.length} right` : `${x.q.length} questions`));
+      return b;
+    };
+    put(make("div", {}, make("h2", {}, "Six short fragments"), make("p", {}, "Read the questions, press play, then answer. You see right away what the answer is and why.")),
+      make("div", { className: "menu" }, ...inSet(0).map(row)));
+    if (old.length) view.append(make("h2", {}, "Mistakes from your tests"), make("div", { className: "menu" }, ...old.map(row)));
+    return;
+  }
+  const done = f.q.every(q => q.id in state.picks);
+  const list = f.set ? FRAGMENTS.filter(x => x.set && x.q.some(q => q.id in state.picks && state.picks[q.id] !== q.ok)) : inSet(0);
+  const next = list[list.indexOf(f) + 1];
+  const questions = make("div", { className: "list" });
+  const drawQuestions = () => questions.replaceChildren(...f.q.map((q, i) => question(q, i + 1, state.picks[q.id], q.id in state.picks, a => {
+    state.picks[q.id] = a;
+    save();
+    drawQuestions();
+    if (f.q.every(x => x.id in state.picks)) after();
+  })));
+  const end = make("div", { className: "list" });
+  const after = () => end.replaceChildren(transcript(f), make("div", { className: "row" }, button("All fragments", "plain", () => { state.open = null; draw(true); }),
+    ...(next ? [button("Next fragment", "main push", () => { for (const q of next.q) delete state.picks[q.id]; state.open = next.id; draw(true); })] : [])));
+  drawQuestions();
+  if (done) after(); else end.append(make("div", { className: "row" }, button("All fragments", "plain", () => { state.open = null; draw(true); })));
+  put(player(f), questions, end);
+}
+
+// Numbers: a new one every time
+const SMALL = ["nul", "een", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf", "dertien", "veertien", "vijftien", "zestien", "zeventien", "achttien", "negentien"];
+const TENS = ["", "", "twintig", "dertig", "veertig", "vijftig", "zestig", "zeventig", "tachtig", "negentig"];
+const say = n => n < 20 ? SMALL[n] : n % 10 ? SMALL[n % 10] + (n % 10 === 2 || n % 10 === 3 ? "ën" : "en") + TENS[Math.floor(n / 10)] : TENS[n / 10];
+const swap = n => (n % 10) * 10 + Math.floor(n / 10);
+function sayTime(t) {
+  const m = t % 60, h = Math.floor(t / 60) % 12, hour = SMALL[h || 12], next = SMALL[h + 1];
+  if (m === 0) return hour + " uur";
+  if (m === 15) return "kwart over " + hour;
+  if (m === 30) return "half " + next;
+  if (m === 45) return "kwart voor " + next;
+  if (m < 15) return `${SMALL[m]} over ${hour}`;
+  if (m < 30) return `${SMALL[30 - m]} voor half ${next}`;
+  if (m < 45) return `${SMALL[m - 30]} over half ${next}`;
+  return `${SMALL[60 - m]} voor ${next}`;
+}
+const showTime = t => `${Math.floor(t / 60) % 12 || 12}:${String(t % 60).padStart(2, "0")}`;
+const showPrice = c => `€ ${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")}`;
+const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
+function newDrill() {
+  const kind = pick(["time", "time", "price", "date"]);
+  let text, right, others;
+  if (kind === "time") {
+    const t = between(1, 12) * 60 + between(0, 11) * 5;
+    const m = t % 60;
+    text = pick(["De trein vertrekt om ", "De afspraak is om ", "De winkel sluit om ", "De les begint om "]) + sayTime(t) + ".";
+    right = showTime(t);
+    const mirror = m % 30 ? t - m + (m < 30 ? 30 - m : 90 - m) : t + 30;
+    others = [t + 60, mirror, t + 30, t + 660].map(showTime);
+  } else if (kind === "price") {
+    const euros = between(13, 98), cents = pick([0, 25, 50, 75, 95]);
+    text = pick(["Dat kost ", "U betaalt ", "Het kaartje kost "]) + say(euros) + " euro" + (cents ? " " + say(cents) : "") + ".";
+    right = showPrice(euros * 100 + cents);
+    const twin = euros < 20 ? (euros - 10) * 10 : euros % 10 ? swap(euros) : euros < 90 ? euros / 10 + 10 : 19;
+    others = [twin, euros + 10, euros > 23 ? euros - 10 : euros + 1].map(e => showPrice(e * 100 + cents));
+  } else {
+    const day = between(1, 28), month = between(0, 11);
+    text = pick(["Het feest is op ", "Uw afspraak is op ", "De cursus begint op "]) + say(day) + " " + MONTHS[month] + ".";
+    right = `${day} ${MONTHS[month]}`;
+    const near = { 5: 6, 6: 5, 8: 10, 10: 8, 0: 1, 1: 0, 2: 4, 4: 2 }[month] ?? (month + 1) % 12;
+    others = [`${day} ${MONTHS[near]}`, `${day > 14 ? day - 10 : day + 10} ${MONTHS[month]}`];
+  }
+  const wrong = [...new Set(others)].filter(x => x !== right).slice(0, 2);
+  drill = { text, right, options: shuffle([right, ...wrong]), chosen: null, good: drill?.good ?? 0, of: drill?.of ?? 0 };
+}
+
+function drawNumbers() {
+  if (!drill) newDrill();
+  const d = drill;
+  const play = () => (hasSound() ? speak([[0, d.text]]) : drawSound());
+  const right = d.options.indexOf(d.right);
+  const box = make("div", { className: "list" }, ...optionList(d.options, d.chosen, right, d.chosen !== null, i => {
+    d.chosen = i; d.of += 1; if (i === right) d.good += 1;
+    drawNumbers();
+    el("drill-next").focus({ preventScroll: true });
+  }));
+  put(make("div", {}, make("h2", {}, "Which one do you hear?"), make("p", {}, "Times, prices and dates. There is no end, so stop when it feels easy.")),
+    make("div", { className: "player" }, make("div", { className: "row" }, button("Play", "play", play), make("span", { className: "push" }, `${d.good} of ${d.of} right`))), box);
+  if (d.chosen !== null) view.append(make("p", { className: d.chosen === right ? "yes" : "no" }, d.chosen === right ? "Right" : "Not right"), make("p", { lang: "nl" }, d.text),
+    make("div", { className: "row" }, button("Next", "main", () => { newDrill(); drawNumbers(); if (hasSound()) speak([[0, drill.text]]); }, "drill-next")));
+}
+
+// Test
+const running = () => Boolean(state.test && !state.test.done);
+const left = () => state.test.end - Date.now();
+const testQuestions = () => inSet(state.test.set).flatMap(f => f.q);
+function finish() {
+  stop();
+  const t = state.test;
+  t.done = Math.min(Date.now(), t.end);
+  const all = testQuestions();
+  for (const q of all) state.picks[q.id] = t.picks[q.id] ?? -1;
+  state.scores.unshift({ set: t.set, right: all.filter(q => t.picks[q.id] === q.ok).length, when: t.done });
+  state.scores = state.scores.slice(0, 8);
+  draw(true);
+}
+function tick() {
+  if (!running()) return;
+  if (left() <= 0) return finish();
+  const node = el("clock");
+  const s = Math.ceil(left() / 1000);
+  if (node) node.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function drawTest() {
+  const t = state.test;
+  if (!t) {
+    const start = set => button(`Start test ${set}`, "main", () => { state.test = { set, at: 0, picks: {}, start: Date.now(), end: Date.now() + MINUTES * 60000, done: 0 }; draw(true); });
+    put(make("div", {}, make("h2", {}, "25 questions in 45 minutes"), make("p", {}, "Ten fragments in each test. You can play them again and go back, like in DUO’s practice exam. You see the answers at the end.")),
+      make("div", { className: "row" }, start(1), start(2)),
+      make("div", {}, make("h3", {}, "What is a good score?"), make("p", {}, "DUO doesn’t publish the pass mark. Practice websites say 18 or 19 of 25, so aim for 20 or more.")));
+    if (state.scores.length) view.append(make("div", {}, make("h3", {}, "Your tests"), ...state.scores.map(s => make("p", {}, `Test ${s.set}: `, make("b", {}, `${s.right} of 25`), ` (${new Date(s.when).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})`))));
+    view.append(duoLinks());
+    return;
+  }
+  const all = testQuestions();
+  if (t.done) return drawResult(all);
+  const fragments = inSet(t.set);
+  const f = fragments[t.at];
+  const go = at => { t.at = at; draw(true); };
+  const questions = make("div", { className: "list" });
+  const grid = make("div", { className: "numbers" });
+  const note = make("p", { className: "quiet" });
+  let sure = false;
+  const drawInside = () => {
+    questions.replaceChildren(...f.q.map(q => question(q, all.indexOf(q) + 1, t.picks[q.id], false, a => { t.picks[q.id] = a; sure = false; save(); drawInside(); })));
+    grid.replaceChildren(...all.map((q, i) => {
+      const b = button(String(i + 1), (q.id in t.picks ? "done " : "") + (q.f === f ? "here" : ""), () => go(fragments.indexOf(q.f)));
+      b.setAttribute("aria-label", `Question ${i + 1}${q.id in t.picks ? ", answered" : ""}`);
+      return b;
+    }));
+    note.textContent = "Blue means answered.";
+    end.textContent = "Finish the test";
+  };
+  // The first press shows what is still open, the second one finishes
+  const end = button("Finish the test", "plain", () => {
+    if (sure) return finish();
+    const open = all.filter(q => !(q.id in t.picks)).length;
+    sure = true;
+    note.textContent = open ? `You still have ${open} open. A guess can be right, an empty question never is.` : "You answered every question.";
+    end.textContent = "Yes, finish";
+  });
+  drawInside();
+  const last = t.at === fragments.length - 1;
+  put(make("div", { className: "row" }, make("span", { className: "quiet" }, `Fragment ${t.at + 1} of ${fragments.length}`), make("span", { className: "clock push", id: "clock" })),
+    player(f), questions,
+    make("div", { className: "row" }, ...(t.at ? [button("Back", "plain", () => go(t.at - 1))] : []), ...(last ? [] : [button("Next", "main push", () => go(t.at + 1))])),
+    grid, note, make("div", { className: "row" }, end));
+  tick();
+}
+
+function drawResult(all) {
+  const t = state.test;
+  const wrong = all.filter(q => t.picks[q.id] !== q.ok);
+  const score = all.length - wrong.length;
+  put(make("div", {}, make("p", { className: "score" }, `${score} of ${all.length}`),
+    make("p", {}, score >= 20 ? "Good: 20 or more is the score to aim for." : score >= 18 ? "Close. This is around the pass mark that practice websites give." : "Not enough yet. Go through the mistakes below and play each fragment again.")),
+    make("div", { className: "row" }, button("Back to the tests", "main", () => { state.test = null; draw(true); })));
+  for (const f of new Set(wrong.map(q => q.f))) {
+    view.append(player(f), ...wrong.filter(q => q.f === f).map(q => question(q, all.indexOf(q) + 1, t.picks[q.id], true)), transcript(f));
+  }
+}
+
+const duoLinks = () => make("div", {}, make("h3", {}, "DUO’s own practice exams"), make("p", {}, "DUO also makes the real exam. These are the best practice, with real voices and films."),
+  make("ul", { className: "tips" }, ...DUO.map(([name, code]) => make("li", {}, make("a", { href: "https://oefenexamensduo.optimumassessment.com/spa/assessment-login/#/" + code }, name)))));
+
+function drawWords() {
+  put(make("div", {}, make("h2", {}, "In the exam"), make("ul", { className: "tips" }, ...TIPS.map(t => make("li", {}, t)))), duoLinks(),
+    make("p", { className: "quiet" }, "Press a word below to hear it."),
+    ...WORDS.map(([title, list]) => make("div", {}, make("h2", {}, title), make("div", { className: "words" }, ...list.map(([nl, en]) => {
+      const b = button("", "", () => (hasSound() ? speak([[0, nl.replace(" … ", ", ")]]) : drawSound()));
+      b.append(make("b", { lang: "nl" }, nl), make("span", {}, en));
+      return b;
+    })))));
+}
+
+const PARTS = { train: drawTrain, numbers: drawNumbers, test: drawTest, words: drawWords };
+function draw(fresh) {
+  if (fresh) stop();
+  save();
+  for (const name of Object.keys(PARTS)) {
+    if (name === state.view) el("tab-" + name).setAttribute("aria-current", "page");
+    else el("tab-" + name).removeAttribute("aria-current");
+  }
+  PARTS[state.view]();
+  if (fresh) scrollTo(0, 0);
+}
+
+for (const name of Object.keys(PARTS)) el("tab-" + name).onclick = () => { state.view = name; draw(true); };
+el("sound-try").onclick = () => speak([[0, "Goedemorgen. Kunt u mij goed horen?"], [1, "Ja hoor, ik hoor u goed."]]);
+el("sound-slow").onclick = () => { stop(); state.slow = !state.slow; save(); drawSound(); };
+el("sound-swap").onclick = () => { stop(); state.voice = usesClaude() ? "device" : "claude"; save(); drawSound(); };
+
+function start(data) {
+  let saved = data?.view ? data : null;
+  try { saved ??= JSON.parse(localStorage.getItem(KEY)); } catch { /* nothing saved */ }
+  if (saved?.view in PARTS) state = { ...state, ...saved };
+  findDevice();
+  try { speechSynthesis.onvoiceschanged = findDevice; } catch { /* none here */ }
+  findClaude();
+  draw();
+  clearInterval(clock);
+  clock = setInterval(tick, 500);
+}
+window.claude?.hot?.snapshot?.(() => state);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
